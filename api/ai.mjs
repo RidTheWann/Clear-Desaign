@@ -249,13 +249,13 @@ async function jawab(request) {
   const catat = (p) => { reply += p.teks; if (p.alasan) alasan = p.alasan; p.sumber.forEach((w) => { if (!sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri }); }); };
   const akhir = () => ({ ok: true, mode: 'gemini', model: hasil.nama, aiStatus: statusAi(), sources: [...sumber.values()].slice(0, 6), webSearchUsed: Boolean(hasil.cari) && sumber.size > 0 });
 
-  /* Mengalirkan jawaban. Kalau terpotong, jawaban ditulis ulang satu kali oleh model lain. */
+  /* Mengalirkan jawaban. Kalau terpotong, ditulis ulang oleh model yang sama, lalu oleh model lain. */
   const jalankan = async (saatTeks, saatUlang) => {
     for (let ke = 0; ; ke++) {
       for await (const p of potongan(hasil)) { catat(p); if (p.teks) saatTeks(p.teks); }
-      if (ke || !terpotong(reply, alasan)) return;
+      if (ke >= 2 || !terpotong(reply, alasan)) return;
       console.warn('ai terpotong', hasil.nama, alasan || 'tanpa alasan', reply.length);
-      const baru = await tanyaGemini(badan, false, lawan(hasil.nama)).catch(() => null);
+      const baru = await tanyaGemini(badan, false, ke ? lawan(hasil.nama) : hasil.nama).catch(() => null);
       if (!baru) return;
       hasil = baru;
       reply = '';
