@@ -102,6 +102,7 @@
   let lambat = 0;
   let menggulir = 0;
   let muka = null;
+  let tinggi = 0;
 
   function warnaMuka() {
     const c = getComputedStyle(kanvas.parentNode).backgroundColor.match(/[\d.]+/g) || [250, 241, 246];
@@ -113,7 +114,7 @@
     const b = papan.getBoundingClientRect();
     if (!k.width || !b.width) return false;
     const skala = kanvas.width / k.width;
-    const H = parseFloat(getComputedStyle(papan).getPropertyValue('--ph')) || 1;
+    const H = tinggi || (tinggi = parseFloat(getComputedStyle(papan).getPropertyValue('--ph')) || 1);
     const satuan = papan.offsetHeight / H;
     const tuju = SUSUNAN[papan.dataset.format];
     let gerak = 0;
@@ -181,7 +182,7 @@
   window.addEventListener('scroll', () => { menggulir = performance.now() + 120; }, { passive: true });
   new MutationObserver(() => { if (akar.dataset.ringan) berhenti(); }).observe(akar, { attributes: true, attributeFilter: ['data-ringan'] });
   new IntersectionObserver((e) => { terlihat = e[e.length - 1].isIntersecting; if (terlihat) bangun(400); }).observe(kanvas);
-  new MutationObserver(() => bangun(1600)).observe(papan, { attributes: true, attributeFilter: ['data-format'] });
+  new MutationObserver(() => { tinggi = 0; bangun(1600); }).observe(papan, { attributes: true, attributeFilter: ['data-format'] });
   new MutationObserver(() => { muka = null; bangun(700); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gelap', 'data-theme'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bangun(400); });
   diam.addEventListener('change', () => bangun());

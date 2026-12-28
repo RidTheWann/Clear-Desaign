@@ -469,18 +469,64 @@
   }
 
   function pilihFormat(nama) {
-    const f = FORMAT[nama];
+    const ganti = state.format !== nama;
     state.format = nama;
     semua('.format button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.format === nama)));
-    el('papan').dataset.format = nama;
-    el('papan-judul').innerHTML = f.judul;
-    el('papan-sub').textContent = f.sub;
-    el('papan-ukuran').textContent = f.ukuran;
-    el('mulai-label').textContent = f.label;
-    el('mulai-tombol').textContent = f.tombol;
+    /* Tombol menyala lebih dulu, contoh desainnya menyusul di bingkai berikutnya, jadi ketukan terasa langsung. */
+    if (ganti) requestAnimationFrame(() => { if (state.format === nama) gambarFormat(nama, true); });
+    else gambarFormat(nama, false);
+  }
+  let gerakFormat = [];
+  function gambarFormat(nama, bergerak) {
+    const f = FORMAT[nama];
+    const papan = el('papan');
+    const bingkai = papan.parentNode;
+    const animasi = bergerak && !kurangiGerak.matches && Boolean(bingkai.animate);
+    gerakFormat.forEach((a) => a.cancel());
+    gerakFormat = [];
+    const lama = animasi ? [bingkai.offsetWidth, bingkai.offsetHeight] : null;
+    const tulis = (id, teks) => { if (el(id).textContent !== teks) el(id).textContent = teks; };
+    if (papan.dataset.format !== nama || !bergerak) {
+      papan.dataset.format = nama;
+      el('papan-judul').innerHTML = f.judul;
+    }
+    tulis('papan-sub', f.sub);
+    tulis('papan-ukuran', f.ukuran);
+    tulis('mulai-label', f.label);
+    tulis('mulai-tombol', f.tombol);
     el('mulai-tombol').dataset.kategori = kategoriUntuk(f);
     const harga = (state.katalog || []).filter((p) => p.jenisDesain === kategoriUntuk(f)).map((p) => parseInt(p.harga, 10) || 0);
-    el('mulai-harga').textContent = harga.length ? rupiah(Math.min.apply(null, harga)) : (state.katalog || state.galatKatalog ? 'Lihat katalog' : 'Memuat harga');
+    tulis('mulai-harga', harga.length ? rupiah(Math.min.apply(null, harga)) : (state.katalog || state.galatKatalog ? 'Lihat katalog' : 'Memuat harga'));
+    if (!animasi) return;
+    /* Ukuran baru dipasang sekali, lalu bingkai ditarik dari ukuran lama memakai transform. */
+    const skala = 'scale(' + (lama[0] / bingkai.offsetWidth).toFixed(4) + ',' + (lama[1] / bingkai.offsetHeight).toFixed(4) + ')';
+    const halus = 'cubic-bezier(.2, .9, .25, 1)';
+    gerakFormat = [
+      bingkai.animate([{ transform: skala }, { transform: 'none' }], { duration: 320, easing: halus }),
+      papan.animate([{ opacity: akar.classList.contains('ada-gl') ? 1 : .25 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' })
+    ];
+  }
+
+  /* Pil penanda aktif: posisinya pindah sekali, luncurannya memakai transform supaya dikerjakan GPU. */
+  function pasangLuncur() {
+    if (!window.CSS || !CSS.supports('anchor-scope: --a')) return;
+    const AKTIF = ':scope > [aria-current], :scope > [aria-selected="true"], :scope > [aria-pressed="true"]';
+    const posisi = new WeakMap();
+    const baca = (w) => { const b = w.querySelector(AKTIF); return b && b.offsetWidth ? [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight] : null; };
+    const pantau = new MutationObserver((catatan) => {
+      new Set(catatan.map((c) => c.target.parentNode)).forEach((w) => {
+        if (!w || !w.classList.contains('luncur')) return;
+        const dulu = posisi.get(w);
+        const kini = baca(w);
+        posisi.set(w, kini);
+        if (!dulu || !kini || kurangiGerak.matches || (dulu[0] === kini[0] && dulu[1] === kini[1])) return;
+        const x = dulu[0] + dulu[2] / 2 - kini[0] - kini[2] / 2;
+        const y = dulu[1] + dulu[3] / 2 - kini[1] - kini[3] / 2;
+        w.getAnimations({ subtree: true }).filter((a) => a.id === 'luncur').forEach((a) => a.cancel());
+        w.animate([{ transform: 'translate(' + x + 'px,' + y + 'px) scaleX(' + (dulu[2] / kini[2]).toFixed(4) + ')' }, { transform: 'none' }], { id: 'luncur', pseudoElement: '::before', duration: 300, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+      });
+    });
+    semua('.luncur').forEach((w) => { posisi.set(w, baca(w)); pantau.observe(w, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed'] }); });
   }
 
   /* ---------- Katalog ---------- */
@@ -1513,6 +1559,7 @@
     cekAiHosting().then((ada) => { if (ada) { gambarStatusAi(); if (state.pengaturan) gambarPengelolaan(); } });
     riwayat.pasang();
     jagaKelancaran();
+    pasangLuncur();
   }
 
   /* Mengukur bingkai saat pengunjung menggulir. Kalau tersendat, efek berat dimatikan dan pilihannya diingat tujuh hari. */
