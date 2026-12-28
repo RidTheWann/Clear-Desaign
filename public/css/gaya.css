@@ -757,3 +757,15 @@ dialog.lebar { width: min(100% - 32px, 780px); }
 .cap.kiri { left: 12px; }
 .cap.kanan { right: 12px; }
 .hitung { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Kelancaran ---------- */
+
+/* Bagian di luar layar tidak ditata dan tidak digambar sampai hampir terlihat. */
+#view-beranda > :nth-child(n+3), .kaki { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+
+/* Mode ringan untuk perangkat terbatas: tampilan sama, tanpa buram, kanvas, dan animasi berulang. */
+:root[data-ringan] { --kaca: var(--latar); }
+:root[data-ringan] .kaca, :root[data-ringan] .judul-pita .pil:not([aria-selected="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ringan] .kaca { box-shadow: 0 0 0 1px var(--garis); }
+:root[data-ringan] .panggung, :root[data-ringan] .rangka i { animation: none; }
+:root[data-ringan] * { corner-shape: round; view-transition-name: none !important; }

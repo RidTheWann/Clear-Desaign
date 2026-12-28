@@ -5,7 +5,8 @@
   'use strict';
   const kanvas = document.getElementById('tinta');
   const papan = document.getElementById('papan');
-  if (!kanvas || !papan) return;
+  const akar = document.documentElement;
+  if (!kanvas || !papan || akar.dataset.ringan) return;
   const gl = kanvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return;
 
@@ -97,6 +98,10 @@
   let jalan = 0;
   let terlihat = true;
   let rasio = 1;
+  let batasRasio = 1.5;
+  let lambat = 0;
+  let menggulir = 0;
+  let muka = null;
 
   function warnaMuka() {
     const c = getComputedStyle(kanvas.parentNode).backgroundColor.match(/[\d.]+/g) || [250, 241, 246];
@@ -133,7 +138,7 @@
     gl.uniform1f(u.uH, satuan * susut * skala);
     gl.uniform1f(u.uWaktu, waktu);
     gl.uniform1f(u.uGelap, document.documentElement.dataset.gelap === 'ya' ? 1 : 0);
-    gl.uniform3fv(u.uMuka, warnaMuka());
+    gl.uniform3fv(u.uMuka, muka || (muka = warnaMuka()));
     gl.uniform4fv(u.uTinta, kini.flat());
     gl.uniform3fv(u.uTetes, tetes.flat());
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -142,6 +147,10 @@
 
   function putaran(t) {
     jalan = 0;
+    /* Selama digulir, tinta diam supaya semua tenaga dipakai untuk gulir. */
+    if (t < menggulir) { lalu = 0; jalan = requestAnimationFrame(putaran); return; }
+    if (lalu) lambat = t - lalu > 26 ? lambat + 1 : Math.max(0, lambat - 0.5);
+    if (lambat > 10) { lambat = 0; if (batasRasio <= 0.6) { berhenti(); return; } batasRasio = batasRasio > 1 ? 1 : 0.6; ukuran(); }
     const dt = Math.min(0.033, lalu ? (t - lalu) / 1000 : 0.016);
     lalu = t;
     if (t > sibukSampai) tenaga *= Math.exp(-dt * 1.1);
@@ -151,20 +160,29 @@
     else lalu = 0;
   }
   function bangun(lama) {
+    if (kanvas.hidden) return;
     tenaga = 1;
     sibukSampai = Math.max(sibukSampai, performance.now() + (lama || 1200));
     if (!jalan) jalan = requestAnimationFrame(putaran);
   }
 
-  new ResizeObserver(() => {
-    rasio = Math.min(window.devicePixelRatio || 1, 1.75);
+  function berhenti() {
+    terlihat = false;
+    akar.classList.remove('ada-gl');
+    kanvas.hidden = true;
+  }
+  function ukuran() {
+    rasio = Math.min(window.devicePixelRatio || 1, batasRasio);
     kanvas.width = Math.max(1, Math.round(kanvas.clientWidth * rasio));
     kanvas.height = Math.max(1, Math.round(kanvas.clientHeight * rasio));
     bangun();
-  }).observe(kanvas);
+  }
+  new ResizeObserver(ukuran).observe(kanvas);
+  window.addEventListener('scroll', () => { menggulir = performance.now() + 120; }, { passive: true });
+  new MutationObserver(() => { if (akar.dataset.ringan) berhenti(); }).observe(akar, { attributes: true, attributeFilter: ['data-ringan'] });
   new IntersectionObserver((e) => { terlihat = e[e.length - 1].isIntersecting; if (terlihat) bangun(400); }).observe(kanvas);
   new MutationObserver(() => bangun(1600)).observe(papan, { attributes: true, attributeFilter: ['data-format'] });
-  new MutationObserver(() => bangun(700)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gelap', 'data-theme'] });
+  new MutationObserver(() => { muka = null; bangun(700); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-gelap', 'data-theme'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bangun(400); });
   diam.addEventListener('change', () => bangun());
 
@@ -184,7 +202,7 @@
   area.addEventListener('pointerdown', arah, { passive: true });
   ['pointerleave', 'pointercancel'].forEach((n) => area.addEventListener(n, () => { penunjuk.ada = false; bangun(500); }));
 
-  kanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); terlihat = false; document.documentElement.classList.remove('ada-gl'); kanvas.hidden = true; });
+  kanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); berhenti(); });
   document.documentElement.classList.add('ada-gl');
   bangun(2600);
 })();

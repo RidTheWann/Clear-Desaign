@@ -379,7 +379,7 @@
   function arahKe(nama) { return HALAMAN.indexOf(nama) >= HALAMAN.indexOf(state.view) ? 'maju' : 'mundur'; }
 
   function transisi(kerja, arah) {
-    if (!document.startViewTransition || kurangiGerak.matches || document.hidden) { kerja(); return; }
+    if (!document.startViewTransition || akar.dataset.ringan || kurangiGerak.matches || document.hidden) { kerja(); return; }
     akar.dataset.arah = arah || 'tetap';
     const vt = document.startViewTransition(kerja);
     vt.ready.catch(() => {});
@@ -1409,7 +1409,7 @@
     const kartu = aksi === 'pilih-paket' ? t.closest('.paket') : null;
     if (kartu) kartu.style.viewTransitionName = 'nota';
     transisi(() => { if (kartu) kartu.style.viewTransitionName = ''; AKSI[aksi](t.dataset, t); }, tuju === state.view ? 'tetap' : arahKe(tuju));
-    if (kartu && (!document.startViewTransition || kurangiGerak.matches)) kartu.style.viewTransitionName = '';
+    if (kartu && (!document.startViewTransition || akar.dataset.ringan || kurangiGerak.matches)) kartu.style.viewTransitionName = '';
   }
 
   /* ---------- Mulai ---------- */
@@ -1512,6 +1512,36 @@
     muatKatalog();
     cekAiHosting().then((ada) => { if (ada) { gambarStatusAi(); if (state.pengaturan) gambarPengelolaan(); } });
     riwayat.pasang();
+    jagaKelancaran();
+  }
+
+  /* Mengukur bingkai saat pengunjung menggulir. Kalau tersendat, efek berat dimatikan dan pilihannya diingat tujuh hari. */
+  function jagaKelancaran() {
+    if (akar.dataset.ringan) return;
+    let tersendat = 0;
+    let putaran = 0;
+    let sibukUkur = false;
+    const ukur = () => {
+      if (sibukUkur) return;
+      sibukUkur = true;
+      const jeda = [];
+      let lalu = 0;
+      const catat = (t) => {
+        if (lalu) jeda.push(t - lalu);
+        lalu = t;
+        if (jeda.length < 24) { requestAnimationFrame(catat); return; }
+        sibukUkur = false;
+        putaran += 1;
+        if (jeda.filter((d) => d > 28).length >= 8) tersendat += 1;
+        if (tersendat >= 2) {
+          akar.dataset.ringan = 'ya';
+          try { localStorage.setItem('cleardesign_ringan_v1', String(Date.now())); } catch (e) { /* penyimpanan peramban ditutup */ }
+        }
+        if (tersendat >= 2 || putaran >= 12) window.removeEventListener('scroll', ukur);
+      };
+      requestAnimationFrame(catat);
+    };
+    setTimeout(() => window.addEventListener('scroll', ukur, { passive: true }), 1500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai);
