@@ -9,15 +9,16 @@
  * GET  /api/ai  memberi tahu halaman apakah AI sudah aktif.
  * POST /api/ai  menjawab { message, taskMode, history }.
  */
-import '../public/js/konfigurasi.js';
+import { LAYANAN, dataPublik, teks as teksAman } from '../server/layanan.mjs';
+import { alamatIp, balas, dariSitusLain } from '../server/web.mjs';
 
 const ALAMAT_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const kunci = () => String(process.env.GOOGLE_API_KEY || process.env.google_api_key || '').trim();
+/* Dipakai kalau model utama lambat, penuh, atau tidak tersedia. */
+const CADANGAN = 'gemini-3.5-flash-lite';
 const model = () => String(process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
 const bolehCari = () => String(process.env.AI_PENCARIAN_WEB || '').trim().toLowerCase() !== 'mati';
-const teksAman = (nilai, batas) => String(nilai === null || nilai === undefined ? '' : nilai).trim().slice(0, batas);
 const rupiah = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
-const balas = (isi, status = 200) => Response.json(isi, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /* Disimpan di memori selama fungsi masih hangat. */
 let data = null;
@@ -31,7 +32,7 @@ function statusAi() {
 
 /* Paling banyak 20 pertanyaan per 10 menit dari satu alamat, supaya kuota tidak dihabiskan satu orang. */
 function terlaluSering(request) {
-  const alamat = String(request.headers.get('x-forwarded-for') || 'tak-dikenal').split(',')[0].trim();
+  const alamat = alamatIp(request);
   const kini = Date.now();
   if (pemakaian.size > 5000) pemakaian.clear();
   const catatan = (pemakaian.get(alamat) || []).filter((w) => kini - w < 600000);
@@ -41,27 +42,22 @@ function terlaluSering(request) {
   return false;
 }
 
-async function mintaServer(fungsi, argumen) {
-  const r = await fetch(globalThis.CD_SERVER, { method: 'POST', body: JSON.stringify({ fungsi, argumen }), signal: AbortSignal.timeout(20000) });
-  return r.json();
-}
-
-/* Katalog dan rekening diambil dari Google Sheet, lalu diingat lima menit. */
+/* Katalog dan rekening diambil dari database, lalu diingat lima menit. */
 async function dataResmi() {
   if (data && Date.now() - data.waktu < 300000) return data;
   try {
-    const r = await mintaServer('getInitialPublicData', []);
-    if (r && r.ok) data = { waktu: Date.now(), katalog: r.catalog || [], bayar: r.paymentInfo || {} };
+    const r = await dataPublik();
+    data = { waktu: Date.now(), katalog: r.catalog || [], bayar: r.paymentInfo || {} };
   } catch (e) { /* data lama dipakai kalau ada */ }
   return data || { katalog: null, bayar: {} };
 }
 
-async function infoPesanan(pesan) {
+async function infoPesanan(pesan, ip) {
   const cocok = pesan.toUpperCase().match(/\bCD-\d{6}-\d{3,}\b/);
   if (!cocok) return '';
   try {
-    const r = await mintaServer('trackOrder', [cocok[0]]);
-    if (!r || !r.ok) return 'Kode pesanan ' + cocok[0] + ' tidak ditemukan.';
+    const r = await LAYANAN.trackOrder([cocok[0]], ip);
+    if (!r.ok) return 'Kode pesanan ' + cocok[0] + ' tidak ditemukan.';
     const o = r.order;
     return 'Pesanan ' + o.kodePesanan + ': ' + o.tipePesanan + ', layanan ' + o.jenisDesain + ' (' + o.namaPaket + '), status "' + o.statusPesanan + '", harga ' + (o.totalHarga > 0 ? rupiah(o.totalHarga) : 'menunggu penawaran desainer') + ', sisa revisi ' + o.sisaRevisi + ' dari ' + o.jatahRevisiMaks + '.';
   } catch (e) {
@@ -118,28 +114,50 @@ function percakapan(riwayat, pesan) {
   return isi;
 }
 
-async function panggilGemini(badan) {
-  const r = await fetch(ALAMAT_GEMINI + encodeURIComponent(model()) + ':generateContent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci() },
-    body: JSON.stringify(badan),
-    signal: AbortSignal.timeout(55000)
-  });
-  return { kode: r.status, json: await r.json().catch(() => ({})) };
+async function panggilGemini(nama, badan, batas) {
+  /* Tingkat berpikir hanya dikenal Gemini 3 ke atas. */
+  const isi = { ...badan, generationConfig: { maxOutputTokens: 4096 } };
+  if (!/^gemini-[12]/.test(nama)) isi.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+  try {
+    const r = await fetch(ALAMAT_GEMINI + encodeURIComponent(nama) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci() },
+      body: JSON.stringify(isi),
+      signal: AbortSignal.timeout(batas)
+    });
+    return { kode: r.status, json: await r.json() };
+  } catch (e) {
+    return { kode: e && e.name === 'TimeoutError' ? 408 : 503, json: {} };
+  }
 }
 
+/* Mencoba berurutan: dengan pencarian web, tanpa pencarian, lalu model cadangan. Semuanya selesai dalam 50 detik. */
+async function tanyaGemini(badan, cari) {
+  if (cari) {
+    const h = await panggilGemini(model(), { ...badan, tools: [{ google_search: {} }] }, 14000);
+    if (h.kode === 200) return { ...h, cari: true };
+    if (kunciDitolak(h)) return h;
+    /* Google Search tidak termasuk tier gratis Gemini 3, jadi tidak dicoba lagi selama satu jam. */
+    tanpaCariSampai = Date.now() + 3600000;
+  }
+  const h = await panggilGemini(model(), badan, 18000);
+  if (h.kode === 200 || kunciDitolak(h) || model() === CADANGAN) return h;
+  const c = await panggilGemini(CADANGAN, badan, 16000);
+  return c.kode === 200 ? c : h;
+}
+const kunciDitolak = (h) => h.kode === 401 || /api key/i.test(String((h.json.error && h.json.error.message) || ''));
+
 function jelaskan(hasil) {
-  const pesan = String((hasil.json.error && hasil.json.error.message) || '');
-  if (/api key/i.test(pesan) || hasil.kode === 401 || hasil.kode === 403) return 'GOOGLE_API_KEY di Vercel ditolak Google. Pengelola perlu memeriksa kuncinya.';
+  if (kunciDitolak(hasil) || hasil.kode === 403) return 'GOOGLE_API_KEY di Vercel ditolak Google. Pengelola perlu memeriksa kuncinya.';
   if (hasil.kode === 404) return 'Model AI "' + model() + '" tidak tersedia untuk kunci ini. Pengelola bisa menggantinya lewat GEMINI_MODEL di Vercel.';
+  if (hasil.kode === 408) return 'AI terlalu lama menjawab. Coba lagi sebentar.';
   if (hasil.kode === 429) return 'Kuota AI sedang habis. Coba lagi beberapa saat lagi.';
   return 'Layanan AI sedang bermasalah (kode ' + hasil.kode + '). Coba lagi sebentar.';
 }
 
 async function jawab(request) {
   if (!kunci()) return balas({ ok: false, needsSetup: true, aiStatus: statusAi(), message: 'AI belum aktif. Pengelola perlu mengisi GOOGLE_API_KEY di Vercel.' });
-  const asal = request.headers.get('sec-fetch-site');
-  if (asal && asal !== 'same-origin') return balas({ ok: false, message: 'Permintaan harus dari situs ini.' }, 403);
+  if (dariSitusLain(request)) return balas({ ok: false, message: 'Permintaan harus dari situs ini.' }, 403);
   let kiriman;
   try { kiriman = await request.json(); } catch (e) { return balas({ ok: false, message: 'Permintaan tidak bisa dibaca.' }, 400); }
   const pesan = teksAman(kiriman && kiriman.message, 1200);
@@ -147,25 +165,9 @@ async function jawab(request) {
   if (terlaluSering(request)) return balas({ ok: false, message: 'Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi 10 menit lagi.' }, 429);
 
   const mode = Object.hasOwn(PERAN, String(kiriman.taskMode)) ? String(kiriman.taskMode) : 'browsing';
-  const [resmi, pesanan] = await Promise.all([dataResmi(), infoPesanan(pesan)]);
-  const badan = {
-    systemInstruction: { parts: [{ text: instruksi(mode, resmi, pesanan) }] },
-    contents: percakapan(kiriman.history, pesan),
-    generationConfig: { maxOutputTokens: 4096 }
-  };
-  /* Pengaturan ini hanya dikenal Gemini 3 ke atas. */
-  if (!/^gemini-[12]/.test(model())) badan.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-
-  let cari = mode !== 'brief_builder' && statusAi().supportsWebSearch;
-  if (cari) badan.tools = [{ google_search: {} }];
-  let hasil = await panggilGemini(badan);
-  /* Google Search tidak termasuk tier gratis Gemini 3. Kalau ditolak, jawab tanpa pencarian. */
-  if (cari && [400, 403, 429].includes(hasil.kode)) {
-    delete badan.tools;
-    cari = false;
-    hasil = await panggilGemini(badan);
-    if (hasil.kode === 200) tanpaCariSampai = Date.now() + 3600000;
-  }
+  const [resmi, pesanan] = await Promise.all([dataResmi(), infoPesanan(pesan, alamatIp(request))]);
+  const badan = { systemInstruction: { parts: [{ text: instruksi(mode, resmi, pesanan) }] }, contents: percakapan(kiriman.history, pesan) };
+  const hasil = await tanyaGemini(badan, mode !== 'brief_builder' && statusAi().supportsWebSearch);
   if (hasil.kode !== 200) return balas({ ok: false, aiStatus: statusAi(), message: jelaskan(hasil) });
 
   const calon = (hasil.json.candidates || [])[0] || {};
@@ -177,7 +179,7 @@ async function jawab(request) {
     const w = g && g.web;
     if (w && /^https:\/\//i.test(w.uri || '') && !sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri });
   });
-  return balas({ ok: true, mode: 'gemini', aiStatus: statusAi(), reply, sources: [...sumber.values()].slice(0, 6), webSearchUsed: cari && sumber.size > 0 });
+  return balas({ ok: true, mode: 'gemini', aiStatus: statusAi(), reply, sources: [...sumber.values()].slice(0, 6), webSearchUsed: Boolean(hasil.cari) && sumber.size > 0 });
 }
 
 export default {
@@ -187,7 +189,8 @@ export default {
     try {
       return await jawab(request);
     } catch (e) {
-      return balas({ ok: false, message: e && e.name === 'TimeoutError' ? 'AI terlalu lama menjawab. Coba lagi.' : 'AI sedang tidak bisa dihubungi. Coba lagi sebentar.' });
+      console.error('ai', e);
+      return balas({ ok: false, message: 'AI sedang tidak bisa dihubungi. Coba lagi sebentar.' });
     }
   }
 };

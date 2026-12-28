@@ -15,7 +15,6 @@
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,100..1000,0..100&amp;display=swap">
 <script src="/js/tema.js"></script>
 <link rel="stylesheet" href="/css/gaya.css">
-<script src="/js/konfigurasi.js" defer></script>
 <script src="/js/app.js" defer></script>
 <script src="/js/tinta.js" defer></script>
 </head>
@@ -71,7 +70,7 @@
 </svg>
 
 <a class="lewati" href="#isi">Langsung ke isi</a>
-<div class="pemberitahuan" id="pemberitahuan" hidden>Halaman ini belum terhubung ke Google Apps Script, jadi katalog dan pesanan tidak bisa dimuat.</div>
+<div class="pemberitahuan" id="pemberitahuan" hidden></div>
 
 <header class="kepala">
   <div class="kaca">
@@ -143,7 +142,7 @@
           <p>Masukkan kode pesanan untuk melihat progres dan pratinjaunya.</p>
           <form class="tumpuk" id="form-lacak-cepat">
             <label class="sr" for="input-kode-cepat">Kode pesanan</label>
-            <input class="kolom" id="input-kode-cepat" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="30" placeholder="CD-202612-001" required>
+            <input class="kolom" id="input-kode-cepat" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="30" placeholder="CD-202612-481503" required>
             <button type="submit" class="btn pekat">Lacak pesanan</button>
           </form>
         </article>
@@ -624,7 +623,7 @@
       <p>Lihat progres, buka pratinjau, dan ajukan revisi atau klaim garansi.</p>
       <form class="cari kaca" id="form-lacak">
         <label class="sr" for="input-kode">Kode pesanan</label>
-        <input class="kolom" id="input-kode" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CD-202612-001" required>
+        <input class="kolom" id="input-kode" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CD-202612-481503" required>
         <button type="submit" class="btn pekat" id="btn-lacak">Lacak</button>
       </form>
       <div class="baris" id="kode-terakhir" style="margin-top:14px" hidden></div>
@@ -652,7 +651,7 @@
   </div>
   <div class="wadah" style="padding-top:28px">
     <div class="obrolan">
-      <div class="kabar awas" id="ai-belum" hidden><strong>AI belum aktif</strong><p>Pengelola perlu memasang API key Google Gemini atau Groq.</p><div><button type="button" class="btn garis ringkas" data-aksi="atur-ai">Buka pengaturan AI</button></div></div>
+      <div class="kabar awas" id="ai-belum" hidden><strong>AI belum aktif</strong><p>Pengelola perlu mengisi GOOGLE_API_KEY di Vercel.</p><div><button type="button" class="btn garis ringkas" data-aksi="atur-ai">Buka pengaturan AI</button></div></div>
       <div class="antara"><p id="ai-mode-teks"></p><button type="button" class="tautan" id="btn-reset-ai" hidden>Mulai percakapan baru</button></div>
       <div class="pesan-ai" id="pesan-ai" aria-live="polite"></div>
       <form class="tulis kaca" id="form-ai">
@@ -734,6 +733,7 @@
       <form data-tab-isi="settings" class="form petak" id="form-pengaturan" style="gap:44px;max-width:780px" hidden>
         <div class="form" style="gap:16px">
           <h2 style="font-size:1.5rem">Pembayaran dan kontak</h2>
+          <div class="kabar awas" id="rekening-kosong" hidden><strong>Nomor rekening belum diisi</strong><p>Pelanggan belum bisa membayar sampai data di bawah ini disimpan.</p></div>
           <div><label class="kolom-label" for="set-bank">Bank atau metode bayar</label><input class="kolom" id="set-bank" maxlength="100" required></div>
           <div class="dua">
             <div><label class="kolom-label" for="set-norek">Nomor rekening</label><input class="kolom" id="set-norek" maxlength="60" autocomplete="off" required></div>
@@ -750,21 +750,7 @@
         </div>
         <div class="form" style="gap:16px">
           <div class="antara"><h2 style="font-size:1.5rem">Sambungan AI</h2><span class="status" id="set-ai-status">Belum terhubung</span></div>
-          <p id="ai-hosting" hidden>AI memakai <strong>GOOGLE_API_KEY</strong> yang tersimpan di Vercel. Untuk menggantinya, buka Environment Variables di proyek Vercel, lalu deploy ulang.</p>
-          <div id="ai-kunci" style="display:contents">
-          <div><label class="kolom-label" for="set-penyedia">Penyedia utama</label><select class="kolom" id="set-penyedia"><option value="gemini">Google Gemini 2.5 Flash, bisa mencari di web</option><option value="groq">Groq, Llama 3.3 70B</option></select></div>
-          <div>
-            <label class="kolom-label" for="set-gemini">API key Gemini <small id="ket-gemini"></small></label>
-            <div class="sandi"><input class="kolom" type="password" id="set-gemini" autocomplete="off" placeholder="Dari aistudio.google.com"><button type="button" data-aksi="intip" data-ke="set-gemini" aria-label="Tampilkan atau sembunyikan API key Gemini"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div>
-            <label class="baris kecil" style="min-height:44px"><input type="checkbox" id="hapus-gemini" style="width:20px;height:20px"> Hapus key Gemini yang tersimpan</label>
-          </div>
-          <div>
-            <label class="kolom-label" for="set-groq">API key Groq <small id="ket-groq"></small></label>
-            <div class="sandi"><input class="kolom" type="password" id="set-groq" autocomplete="off" placeholder="Dari console.groq.com"><button type="button" data-aksi="intip" data-ke="set-groq" aria-label="Tampilkan atau sembunyikan API key Groq"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div>
-            <label class="baris kecil" style="min-height:44px"><input type="checkbox" id="hapus-groq" style="width:20px;height:20px"> Hapus key Groq yang tersimpan</label>
-          </div>
-          <p class="petunjuk">API key disimpan di Script Properties dan tidak pernah dikirim ke peramban pelanggan.</p>
-          </div>
+          <p>AI memakai <strong>GOOGLE_API_KEY</strong> yang tersimpan di Vercel. Untuk menggantinya, buka Environment Variables di proyek Vercel, lalu deploy ulang.</p>
           <div class="baris"><button type="button" class="btn garis" id="btn-tes-ai">Tes sambungan AI</button><span id="hasil-tes-ai" role="status"></span></div>
         </div>
         <button type="submit" class="btn" id="btn-simpan-pengaturan" style="justify-self:start">Simpan pengaturan</button>

@@ -1,43 +1,43 @@
 # ClearDesign
 
-Situs pemesanan desain dan editing video: katalog harga, brief, unggah bukti bayar, lacak pesanan, revisi, riset AI, dan panel desainer. Dibuat dengan HTML5, CSS, dan JavaScript tanpa framework.
+Situs pemesanan desain dan editing video: katalog harga, brief, unggah bukti bayar, lacak pesanan, revisi, riset AI, dan panel desainer. Halamannya HTML5, CSS, dan JavaScript tanpa framework. Servernya Vercel Functions, datanya Postgres (Neon), dan AI-nya Google Gemini.
 
-Pesanan disimpan di Google Sheets lewat Google Apps Script. AI berjalan di Vercel dan memakai Google Gemini.
+## Memasang di Vercel
 
-## Isi
-
-| Berkas | Fungsi |
-| --- | --- |
-| `public/index.html` | Struktur halaman |
-| `public/css/gaya.css` | Tampilan, mode terang dan gelap |
-| `public/js/app.js` | Semua fitur dan sambungan ke server |
-| `public/js/tinta.js` | Animasi tinta di beranda (WebGL2) |
-| `public/js/konfigurasi.js` | Alamat server Apps Script |
-| `api/ai.mjs` | Fungsi AI di Vercel |
-| `vercel.json` | Pengaturan Vercel |
-
-## Memasang
-
-1. **Apps Script dulu.** `code.gs` harus versi yang punya fungsi `doPost`. Setelah menggantinya, buka Deploy, Manage deployments, Edit, New version, lalu Deploy. Akses harus "Anyone".
-2. **Vercel.** Impor repo ini, isi environment variable di bawah, lalu Deploy. Tidak perlu perintah build.
-3. Kalau alamat `/exec` berubah, perbarui `public/js/konfigurasi.js`.
+1. Impor repo ini di Vercel. Pengaturan build tidak perlu diubah.
+2. Buka tab **Storage**, buat database **Neon**, lalu sambungkan ke proyek ini. `DATABASE_URL` terisi sendiri. Tabel dan katalog awal dibuat otomatis saat situs pertama kali dibuka.
+3. Isi environment variable di bawah.
+4. Deploy ulang.
+5. Buka panel **Desainer**, masuk dengan PIN tadi, lalu isi nomor rekening dan WhatsApp di Pengaturan.
 
 ## Environment variable
 
 | Nama | Wajib | Isi |
 | --- | --- | --- |
-| `GOOGLE_API_KEY` | Ya | API key Gemini dari [Google AI Studio](https://aistudio.google.com) |
+| `DATABASE_URL` | Ya | Diisi otomatis oleh Neon |
+| `PIN_DESAINER` | Ya | PIN awal panel desainer, minimal 4 karakter. Sebaiknya 8 atau lebih |
+| `GOOGLE_API_KEY` | Untuk AI | API key Gemini dari [Google AI Studio](https://aistudio.google.com) |
 | `GEMINI_MODEL` | Tidak | Nama model. Bawaannya `gemini-3.8-flash` |
 | `AI_PENCARIAN_WEB` | Tidak | Isi `mati` supaya AI tidak memakai Google Search |
 
-Perubahan environment variable baru berlaku setelah deploy ulang. Jangan pernah menyimpan berkas `.env` di repo ini. Contoh isinya ada di `.env.example`.
+Perubahan environment variable baru berlaku setelah deploy ulang. Setelah PIN diganti dari panel, PIN baru itulah yang berlaku dan `PIN_DESAINER` tidak dipakai lagi. Kalau lupa PIN, hapus baris `PIN` di tabel `pengaturan` lewat Neon, lalu `PIN_DESAINER` berlaku kembali.
 
-Google Search tidak termasuk tier gratis Gemini 3. Dengan key gratis, AI tetap menjawab, tetapi tanpa mencari di web.
+Jangan pernah menyimpan berkas `.env` di repo ini. Contoh isinya ada di `.env.example`.
+
+## Isi
+
+| Berkas | Fungsi |
+| --- | --- |
+| `public/` | Halaman: `index.html`, `css/gaya.css`, `js/app.js`, `js/tinta.js`, `js/tema.js` |
+| `api/data.mjs` | Pintu data halaman |
+| `api/gambar.mjs` | Menampilkan gambar unggahan |
+| `api/ai.mjs` | Asisten AI |
+| `server/layanan.mjs` | Aturan pesanan, revisi, katalog, dan PIN |
+| `server/db.mjs` | Sambungan database dan pembuatan tabel |
 
 ## Mencoba di komputer sendiri
 
 ```
+npm install
 npx vercel dev
 ```
-
-Halaman lokal memakai server yang sama dengan situs asli, jadi pesanan percobaan ikut masuk ke Google Sheet.

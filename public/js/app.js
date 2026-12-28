@@ -2,7 +2,7 @@
   'use strict';
 
   /* Catatan: berkas ini sengaja tidak memakai template literal (backtick),
-     karena HtmlService di Apps Script bisa salah memotong isinya. */
+     supaya mudah dibaca dan dicari. */
 
   const KUNCI_KODE = 'cleardesign_recent_codes_v1';
   const KUNCI_DRAF = 'cleardesign_draf_v2';
@@ -57,7 +57,7 @@
   }
   function rupiah(n) { return 'Rp ' + (parseInt(n, 10) || 0).toLocaleString('id-ID'); }
   function urlAman(u) { return /^https?:/i.test(String(u || '').trim()) ? String(u).trim() : ''; }
-  function gambarAman(u) { return /^(https?:|data:image\/)/i.test(String(u || '')) ? String(u) : ''; }
+  function gambarAman(u) { return /^(https?:|data:image\/|\/api\/gambar\?id=)/i.test(String(u || '')) ? String(u) : ''; }
   function ikon(nama) { return '<svg class="ikon" aria-hidden="true"><use href="#i-' + nama + '"/></svg>'; }
   function baris(label, nilai) { return '<div><dt>' + esc(label) + '</dt><dd>' + esc(nilai) + '</dd></div>'; }
   function waktu(teks) {
@@ -116,51 +116,31 @@
     return 'https://wa.me/' + bersih + '?text=' + encodeURIComponent(teks);
   }
 
-  /* ---------- Sambungan ke Apps Script ----------
-     Di dalam Apps Script dipakai google.script.run. Di hosting lain, permintaan dikirim ke alamat CD_SERVER. */
+  /* ---------- Sambungan ke server ---------- */
 
-  function adaGas() { return typeof google !== 'undefined' && google.script && google.script.run; }
-
+  function kirimJson(alamat, isi) {
+    return fetch(alamat, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) }).then((r) => r.json());
+  }
+  /* AI punya pintunya sendiri di /api/ai, semua data lain lewat /api/data. */
   function panggil(fungsi, argumen, berhasil, gagal) {
-    if (adaGas()) {
-      const jalan = google.script.run
-        .withSuccessHandler((res) => berhasil(res))
-        .withFailureHandler((err) => gagal((err && err.message) || 'Sambungan ke server terganggu. Coba lagi.'));
-      jalan[fungsi].apply(jalan, argumen || []);
-      return;
-    }
-    if (window.CD_SERVER) {
-      const putus = 'Tidak bisa terhubung ke server. Periksa internet Anda, lalu coba lagi.';
-      /* Badan berupa teks biasa supaya peramban tidak mengirim permintaan OPTIONS, yang tidak dilayani Apps Script. */
-      const keServer = () => fetch(window.CD_SERVER, { method: 'POST', body: JSON.stringify({ fungsi: fungsi, argumen: argumen || [] }), credentials: 'omit' })
-        .then((r) => { if (!r.ok) throw new Error(putus); return r.json(); });
-      const keAi = () => fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(argumen[0]) }).then((r) => r.json());
-      const kerja = fungsi === 'askClearDesignBot' ? cekAiHosting().then((ada) => (ada ? keAi() : keServer())) : keServer();
-      kerja.then((res) => berhasil(res), () => gagal(putus));
-      return;
-    }
     const contoh = window.CD_CONTOH;
-    if (contoh && contoh[fungsi]) {
+    if (contoh) {
       setTimeout(() => berhasil(contoh[fungsi].apply(contoh, JSON.parse(JSON.stringify(argumen || [])))), 420);
       return;
     }
-    gagal('Halaman ini belum terhubung ke Google Apps Script.');
+    const kerja = fungsi === 'tanyaAi' ? kirimJson('/api/ai', argumen[0]) : kirimJson('/api/data', { fungsi: fungsi, argumen: argumen || [] });
+    kerja.then((res) => berhasil(res), () => gagal('Tidak bisa terhubung ke server. Periksa internet Anda, lalu coba lagi.'));
   }
 
-  /* Di Vercel, AI memakai GOOGLE_API_KEY lewat /api/ai. Kalau kuncinya belum diisi, AI tetap lewat Apps Script. */
-  let janjiAi = null;
-  function cekAiHosting() {
-    if (adaGas() || !window.CD_SERVER) return Promise.resolve(false);
-    if (!janjiAi) {
-      janjiAi = fetch('/api/ai').then((r) => (r.ok ? r.json() : null)).then((res) => {
-        const s = res && res.aiStatus;
-        if (!s || !s.configured) return false;
-        state.aiHosting = true;
-        state.ai = s;
-        return true;
-      }).catch(() => false);
-    }
-    return janjiAi;
+  /* Menanyakan apakah GOOGLE_API_KEY sudah diisi di Vercel. */
+  function cekAi() {
+    if (window.CD_CONTOH) return;
+    fetch('/api/ai').then((r) => r.json()).then((res) => {
+      if (!res || !res.aiStatus) return;
+      state.ai = res.aiStatus;
+      gambarStatusAi();
+      if (state.pengaturan) gambarPengelolaan();
+    }).catch(() => { /* status AI tetap "belum aktif" */ });
   }
 
   /* Memanggil server sambil mengunci tombol. Hasil gagal selalu tampil sebagai notifikasi. */
@@ -351,28 +331,18 @@
 
   const HALAMAN = ['beranda', 'katalog', 'pesan', 'lacak', 'ai', 'desainer'];
 
-  /* Tombol kembali: riwayat Apps Script bila ada, selain itu tanda pagar biasa. */
+  /* Tombol kembali peramban mengikuti tanda pagar di alamat. */
   const riwayat = {
     dorong(nama) {
-      try {
-        if (adaGas()) { if (google.script.history) google.script.history.push({ halaman: nama }, {}, nama); return; }
-        if (location.hash.slice(1) !== nama) location.hash = nama;
-      } catch (e) { /* riwayat tidak tersedia di bingkai ini */ }
+      try { if (location.hash.slice(1) !== nama) location.hash = nama; } catch (e) { /* alamat tidak bisa diubah di bingkai ini */ }
     },
     pasang() {
       const pindah = (nama) => {
         const tuju = HALAMAN.indexOf(nama) === -1 ? 'beranda' : nama;
         if (tuju !== state.view) transisi(() => buka(tuju, true, true), arahKe(tuju));
       };
-      try {
-        if (adaGas()) {
-          if (google.script.history) google.script.history.setChangeHandler((e) => pindah((e.state && e.state.halaman) || (e.location && e.location.hash)));
-          if (google.script.url) google.script.url.getLocation((l) => { if (l && l.hash) pindah(l.hash); });
-          return;
-        }
-        window.addEventListener('hashchange', () => pindah(location.hash.slice(1)));
-        if (location.hash) pindah(location.hash.slice(1));
-      } catch (e) { /* halaman tetap berjalan tanpa riwayat */ }
+      window.addEventListener('hashchange', () => pindah(location.hash.slice(1)));
+      if (location.hash) pindah(location.hash.slice(1));
     }
   };
 
@@ -586,7 +556,7 @@
       state.katalog = res.catalog || [];
       state.galatKatalog = '';
       state.bayar = res.paymentInfo || {};
-      if (res.aiStatus && !state.aiHosting) state.ai = res.aiStatus;
+      if (res.aiStatus) state.ai = res.aiStatus;
       gambarSemuaPublik();
       if (btn) roti('Katalog sudah diperbarui.', 'baik');
     }, (g) => { if (btn) sibuk(btn, false); katalogGagal(g); });
@@ -842,7 +812,7 @@
     el('bayar-transfer').hidden = tunggu || periksaBukti;
     el('bayar-kode').textContent = order.kodePesanan;
     el('bayar-bank').textContent = b.bank || 'rekening tujuan';
-    el('bayar-nomor').textContent = b.noRekening || '-';
+    el('bayar-nomor').textContent = b.noRekening || 'Belum diisi desainer';
     el('bayar-nama').textContent = b.namaRekening || 'ClearDesign Studio';
     el('btn-wa-bayar').hidden = !b.waDesainer;
     el('nota-bayar').innerHTML = '<h2 style="font-size:1.45rem">' + esc(order.namaPaket || order.jenisDesain) + '</h2><dl class="rinci">' +
@@ -900,7 +870,7 @@
     kotak.innerHTML = '<div class="kosong">Mencari ' + esc(kode) + '</div>';
     const btn = el('btn-lacak');
     sibuk(btn, true, 'Mencari');
-    const gagal = (teks) => { sibuk(btn, false); kotak.innerHTML = '<div class="kosong"><strong>' + esc(teks) + '</strong><p>Periksa lagi kodenya. Formatnya seperti CD-202612-001.</p></div>'; };
+    const gagal = (teks) => { sibuk(btn, false); kotak.innerHTML = '<div class="kosong"><strong>' + esc(teks) + '</strong><p>Periksa lagi kodenya. Formatnya seperti CD-202612-481503.</p></div>'; };
     panggil('trackOrder', [kode], (res) => {
       if (!res || !res.ok) { gagal(pesanDari(res, 'Pesanan tidak ditemukan.')); return; }
       sibuk(btn, false);
@@ -988,7 +958,7 @@
       const khusus = o.tipePesanan === 'Request Khusus';
       const ditolak = Boolean(o.idBuktiBayar);
       aksi = '<div class="petak kuning"><h3>' + (ditolak ? 'Bukti bayar perlu dikirim ulang' : (khusus ? 'Penawaran untuk Anda' : 'Menunggu pembayaran')) + '</h3><div class="tawaran"><strong>' + esc(rupiah(o.totalHarga)) + '</strong><span>' + (khusus ? (o.jatahRevisiMaks > 0 ? 'termasuk ' + esc(o.jatahRevisiMaks) + 'x revisi konsep' : 'tanpa revisi konsep, 1x garansi koreksi') : esc(o.namaPaket)) + '</span></div>' +
-        '<p>Transfer ke ' + esc(info.bank || '-') + ' ' + esc(info.noRekening || '-') + ' atas nama ' + esc(info.namaRekening || '-') + '.</p>' +
+        '<p>' + (info.noRekening ? 'Transfer ke ' + esc(info.bank || 'rekening') + ' ' + esc(info.noRekening) + ' atas nama ' + esc(info.namaRekening || '-') + '.' : 'Nomor rekening belum diisi desainer. Tunggu dulu sebelum mengirim uang.') + '</p>' +
         '<div class="baris" style="margin-top:16px"><button type="button" class="btn pekat" data-aksi="bayar-lacak">' + (ditolak ? 'Kirim bukti baru' : (khusus ? 'Setuju dan bayar' : 'Unggah bukti pembayaran')) + '</button></div></div>';
       if (khusus && !ditolak) {
         tawar = '<form class="form petak" id="form-tawar" style="gap:16px" novalidate><div><h3>Penawarannya belum pas?</h3><p>Jelaskan yang ingin disesuaikan. Pesanan kembali ditinjau desainer, dan Anda belum perlu membayar.</p></div>' +
@@ -1193,7 +1163,7 @@
     el('pesan-ai').appendChild(mikir);
     sibuk(btn, true, 'Menunggu');
     const gagal = (g, atur) => { mikir.remove(); sibuk(btn, false); tambahPesan('bot', g, { galat: true, atur: atur === true }); };
-    panggil('askClearDesignBot', [{ message: teks, taskMode: state.modeAi, history: state.riwayatAi }], (res) => {
+    panggil('tanyaAi', [{ message: teks, taskMode: state.modeAi, history: state.riwayatAi }], (res) => {
       if (res && res.aiStatus) { state.ai = res.aiStatus; gambarStatusAi(); }
       if (!res || !res.ok) { gagal(pesanDari(res, 'AI belum merespons. Coba lagi sebentar.'), Boolean(res && res.needsSetup)); return; }
       mikir.remove();
@@ -1368,12 +1338,8 @@
     el('set-norek').value = s.noRekening || '';
     el('set-namarek').value = s.namaRekening || '';
     el('set-wa').value = s.waDesainer || '';
-    el('set-penyedia').value = s.aiProvider || 'gemini';
-    el('ket-gemini').textContent = s.hasGeminiKey ? '(sudah tersimpan, isi hanya untuk mengganti)' : '(belum diisi)';
-    el('ket-groq').textContent = s.hasGroqKey ? '(sudah tersimpan, isi hanya untuk mengganti)' : '(belum diisi)';
-    const a = state.aiHosting ? state.ai : (s.aiStatus || {});
-    el('ai-kunci').hidden = Boolean(state.aiHosting);
-    el('ai-hosting').hidden = !state.aiHosting;
+    el('rekening-kosong').hidden = Boolean(s.noRekening);
+    const a = state.ai || {};
     el('set-ai-status').textContent = a.configured ? 'Tersambung, ' + (a.modelLabel || a.providerLabel) : 'Belum tersambung';
     el('set-ai-status').className = 'status' + (a.configured ? ' selesai' : '');
   }
@@ -1416,14 +1382,10 @@
     if (baru && !periksa([['set-pin-baru', baru.length >= 4, 'PIN minimal 4 karakter.'], ['set-pin-ulang', baru === ulang, 'PIN tidak sama dengan yang di sebelahnya.']])) return;
     kirim(el('btn-simpan-pengaturan'), 'Menyimpan', 'saveDesignerSettings', [{
       pin: state.pin, bank: isi('set-bank'), noRekening: isi('set-norek'), namaRekening: isi('set-namarek'), waDesainer: isi('set-wa'),
-      newPin: baru, confirmNewPin: ulang, aiProvider: el('set-penyedia').value,
-      geminiApiKey: isi('set-gemini'), clearGeminiKey: el('hapus-gemini').checked, groqApiKey: isi('set-groq'), clearGroqKey: el('hapus-groq').checked
+      newPin: baru, confirmNewPin: ulang
     }], 'Pengaturan gagal disimpan.', (res) => {
       if (res.pinChanged && baru) state.pin = baru;
-      ['set-pin-baru', 'set-pin-ulang', 'set-gemini', 'set-groq'].forEach((id) => { el(id).value = ''; el(id).type = 'password'; });
-      el('hapus-gemini').checked = false;
-      el('hapus-groq').checked = false;
-      if (res.aiStatus && !state.aiHosting) { state.ai = res.aiStatus; gambarStatusAi(); }
+      ['set-pin-baru', 'set-pin-ulang'].forEach((id) => { el(id).value = ''; el(id).type = 'password'; });
       roti(pesanDari(res, 'Pengaturan tersimpan.'), 'baik');
       muatPengelolaan(true);
       muatKatalog();
@@ -1432,22 +1394,13 @@
   function tesAi() {
     const btn = el('btn-tes-ai');
     const out = el('hasil-tes-ai');
-    const penyedia = el('set-penyedia').value;
     const tulis = (t, warna) => { out.textContent = t; out.style.color = 'var(--' + warna + ')'; };
     sibuk(btn, true, 'Menguji');
     tulis('', 'tinta');
-    if (state.aiHosting) {
-      panggil('askClearDesignBot', [{ message: 'Jawab dengan satu kalimat pendek bahwa sambungan AI ClearDesign sudah aktif.', taskMode: 'brief_builder', history: [] }], (res) => {
-        sibuk(btn, false);
-        if (!res || !res.ok) { tulis(pesanDari(res, 'Sambungan gagal.'), 'merah'); return; }
-        tulis('Sambungan AI di Vercel berhasil.', 'hijau');
-      }, (g) => { sibuk(btn, false); tulis(g, 'merah'); });
-      return;
-    }
-    panggil('testAiConnection', [{ pin: state.pin, provider: penyedia, apiKey: isi(penyedia === 'groq' ? 'set-groq' : 'set-gemini') }], (res) => {
+    panggil('tanyaAi', [{ message: 'Jawab dengan satu kalimat pendek bahwa sambungan AI ClearDesign sudah aktif.', taskMode: 'konsultasi', history: [] }], (res) => {
       sibuk(btn, false);
       if (!res || !res.ok) { tulis(pesanDari(res, 'Sambungan gagal.'), 'merah'); return; }
-      tulis(res.message + (res.sampleReply ? ' Jawaban: ' + res.sampleReply : ''), 'hijau');
+      tulis('Sambungan AI berhasil.', 'hijau');
     }, (g) => { sibuk(btn, false); tulis(g, 'merah'); });
   }
 
@@ -1589,13 +1542,11 @@
     el('form-pengaturan').addEventListener('submit', simpanPengaturan);
     el('btn-tes-ai').addEventListener('click', tesAi);
 
-    if (!adaGas() && !window.CD_SERVER) {
+    if (window.CD_CONTOH) {
       el('pemberitahuan').hidden = false;
-      if (window.CD_CONTOH) {
-        el('pemberitahuan').textContent = window.CD_CONTOH.pemberitahuan;
-        el('petunjuk-pin').textContent = window.CD_CONTOH.petunjukPin;
-        el('petunjuk-pin').hidden = false;
-      }
+      el('pemberitahuan').textContent = window.CD_CONTOH.pemberitahuan;
+      el('petunjuk-pin').textContent = window.CD_CONTOH.petunjukPin;
+      el('petunjuk-pin').hidden = false;
     }
     buka('beranda', true, true);
     aturModeAi('browsing');
@@ -1603,7 +1554,7 @@
     gambarKode();
     gambarStatusAi();
     muatKatalog();
-    cekAiHosting().then((ada) => { if (ada) { gambarStatusAi(); if (state.pengaturan) gambarPengelolaan(); } });
+    cekAi();
     riwayat.pasang();
     jagaKelancaran();
     pasangLuncur();
