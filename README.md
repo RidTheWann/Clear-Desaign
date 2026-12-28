@@ -17,8 +17,8 @@ Situs pemesanan desain dan editing video: katalog harga, brief, unggah bukti bay
 | `DATABASE_URL` | Ya | Diisi otomatis oleh Neon |
 | `PIN_DESAINER` | Ya | PIN awal panel desainer, minimal 4 karakter. Sebaiknya 8 atau lebih |
 | `GOOGLE_API_KEY` | Untuk AI | API key Gemini dari [Google AI Studio](https://aistudio.google.com) |
-| `GEMINI_MODEL` | Tidak | Nama model. Bawaannya `gemini-3.8-flash` |
-| `AI_PENCARIAN_WEB` | Tidak | Isi `mati` supaya AI tidak memakai Google Search |
+| `GEMINI_MODEL` | Tidak | Nama model. Bawaannya `gemini-3.5-flash-lite`, yang paling cepat menjawab |
+| `AI_PENCARIAN_WEB` | Tidak | Isi `aktif` kalau key Anda berbayar dan ingin AI mencari di web |
 
 Perubahan environment variable baru berlaku setelah deploy ulang. Setelah PIN diganti dari panel, PIN baru itulah yang berlaku dan `PIN_DESAINER` tidak dipakai lagi. Kalau lupa PIN, hapus baris `PIN` di tabel `pengaturan` lewat Neon, lalu `PIN_DESAINER` berlaku kembali.
 

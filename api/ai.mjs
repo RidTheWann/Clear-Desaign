@@ -3,21 +3,25 @@
  *
  * Environment variable di Vercel:
  *   GOOGLE_API_KEY   wajib, dari aistudio.google.com
- *   GEMINI_MODEL     opsional, bawaannya gemini-3.8-flash
- *   AI_PENCARIAN_WEB opsional, isi "mati" supaya AI tidak memakai Google Search
+ *   GEMINI_MODEL     opsional, bawaannya gemini-3.5-flash-lite karena paling cepat menjawab
+ *   AI_PENCARIAN_WEB opsional, isi "aktif" kalau key Anda berbayar dan ingin AI mencari di web
  *
  * GET  /api/ai  memberi tahu halaman apakah AI sudah aktif.
- * POST /api/ai  menjawab { message, taskMode, history }.
+ * POST /api/ai  menjawab { message, taskMode, history, alir }.
+ *   alir: true  jawaban dikirim sedikit demi sedikit, satu baris JSON per potongan: {"t":"..."}, lalu {"akhir":{...}}.
  */
 import { LAYANAN, dataPublik, teks as teksAman } from '../server/layanan.mjs';
 import { alamatIp, balas, dariSitusLain } from '../server/web.mjs';
 
 const ALAMAT_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const kunci = () => String(process.env.GOOGLE_API_KEY || process.env.google_api_key || '').trim();
-/* Dipakai kalau model utama lambat, penuh, atau tidak tersedia. */
-const CADANGAN = 'gemini-3.5-flash-lite';
-const model = () => String(process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
-const bolehCari = () => String(process.env.AI_PENCARIAN_WEB || '').trim().toLowerCase() !== 'mati';
+/* Model kedua ikut dipanggil kalau yang pertama belum bersuara dalam JEDA_CADANGAN. Yang lebih dulu menjawab yang dipakai. */
+const CEPAT = 'gemini-3.5-flash-lite';
+const PINTAR = 'gemini-3.8-flash';
+const JEDA_CADANGAN = 3500;
+const model = () => String(process.env.GEMINI_MODEL || CEPAT).trim();
+const cadangan = () => (model() === CEPAT ? PINTAR : CEPAT);
+const bolehCari = () => String(process.env.AI_PENCARIAN_WEB || '').trim().toLowerCase() === 'aktif';
 const rupiah = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
 /* Disimpan di memori selama fungsi masih hangat. */
@@ -86,7 +90,8 @@ function instruksi(mode, resmi, pesanan) {
   const paket = (resmi.katalog || []).map((c) => '- [' + c.kodePaket + '] ' + c.jenisDesain + ' - ' + c.namaPaket + ': ' + rupiah(c.harga) + ', estimasi ' + c.estimasiHari + ' hari kerja, tanpa revisi konsep (1x jadi sesuai brief + 1x garansi salah ketik/brief). Fasilitas: ' + [].concat(c.fasilitas || []).join(', '));
   const daftar = resmi.katalog === null ? '- Katalog sedang tidak bisa dimuat. Jangan sebut harga, arahkan ke menu Katalog.' : (paket.join('\n') || '- Belum ada paket aktif.');
   const b = resmi.bayar;
-  return `Kamu adalah Asisten AI resmi ClearDesign, layanan desain grafis dan editing video. Jawab selalu dalam Bahasa Indonesia yang jelas, ramah pemula, dengan poin yang rapi, dan akurat.
+  return `Kamu adalah Asisten AI resmi ClearDesign, layanan desain grafis dan editing video. Jawab selalu dalam Bahasa Indonesia yang jelas, ramah pemula, dan akurat.
+Langsung ke isi jawaban, tanpa salam atau perkenalan. Jawab ringkas, paling banyak sekitar 130 kata, dengan poin pendek bila perlu. Draf brief dan permintaan yang jelas-jelas minta penjelasan panjang boleh lebih.
 
 ${PERAN[mode]}
 
@@ -114,43 +119,98 @@ function percakapan(riwayat, pesan) {
   return isi;
 }
 
-async function panggilGemini(nama, badan, batas) {
-  /* Tingkat berpikir hanya dikenal Gemini 3 ke atas. */
-  const isi = { ...badan, generationConfig: { maxOutputTokens: 4096 } };
-  if (!/^gemini-[12]/.test(nama)) isi.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-  try {
-    const r = await fetch(ALAMAT_GEMINI + encodeURIComponent(nama) + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci() },
-      body: JSON.stringify(isi),
-      signal: AbortSignal.timeout(batas)
-    });
-    return { kode: r.status, json: await r.json() };
-  } catch (e) {
-    return { kode: e && e.name === 'TimeoutError' ? 408 : 503, json: {} };
+/* Memanggil satu model dan menunggu sampai potongan teks pertamanya datang. */
+async function mulaiModel(nama, badan, cari, pemutus) {
+  const isi = { ...badan, generationConfig: { maxOutputTokens: 2600 } };
+  if (cari) isi.tools = [{ google_search: {} }];
+  /* Tingkat berpikir hanya dikenal Gemini 3 ke atas, dan "minimal" hanya oleh keluarga Flash-Lite. */
+  if (!/^gemini-[12]/.test(nama)) isi.generationConfig.thinkingConfig = { thinkingLevel: /lite/.test(nama) ? 'minimal' : 'low' };
+  const r = await fetch(ALAMAT_GEMINI + encodeURIComponent(nama) + ':streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci() },
+    body: JSON.stringify(isi),
+    signal: pemutus.signal
+  });
+  if (!r.ok) throw Object.assign(new Error('Gemini ' + r.status), { kode: r.status, json: await r.json().catch(() => ({})) });
+  const aliran = bacaAliran(r.body);
+  const pertama = await aliran.next();
+  if (pertama.done) throw Object.assign(new Error('Gemini kosong'), { kode: 204, json: {} });
+  return { nama, cari, aliran, pertama: pertama.value, pemutus };
+}
+
+/* Mengubah aliran SSE Gemini menjadi potongan { teks, sumber }. */
+async function* bacaAliran(badan) {
+  const baca = badan.pipeThrough(new TextDecoderStream()).getReader();
+  let sisa = '';
+  for (;;) {
+    const { done, value } = await baca.read();
+    sisa += done ? '\n' : value;
+    const baris = sisa.split(/\r?\n/);
+    sisa = baris.pop();
+    for (const b of baris) {
+      if (!b.startsWith('data:')) continue;
+      let calon;
+      try { calon = (JSON.parse(b.slice(5)).candidates || [])[0] || {}; } catch (e) { continue; }
+      const teks = ((calon.content && calon.content.parts) || []).filter((x) => x.text && !x.thought).map((x) => x.text).join('');
+      const sumber = ((calon.groundingMetadata && calon.groundingMetadata.groundingChunks) || []).map((g) => g && g.web).filter((w) => w && /^https:\/\//i.test(w.uri || ''));
+      if (teks || sumber.length) yield { teks, sumber };
+    }
+    if (done) return;
   }
 }
 
-/* Mencoba berurutan: dengan pencarian web, tanpa pencarian, lalu model cadangan. Semuanya selesai dalam 50 detik. */
-async function tanyaGemini(badan, cari) {
-  if (cari) {
-    const h = await panggilGemini(model(), { ...badan, tools: [{ google_search: {} }] }, 14000);
-    if (h.kode === 200) return { ...h, cari: true };
-    if (kunciDitolak(h)) return h;
-    /* Google Search tidak termasuk tier gratis Gemini 3, jadi tidak dicoba lagi selama satu jam. */
-    tanpaCariSampai = Date.now() + 3600000;
-  }
-  const h = await panggilGemini(model(), badan, 18000);
-  if (h.kode === 200 || kunciDitolak(h) || model() === CADANGAN) return h;
-  const c = await panggilGemini(CADANGAN, badan, 16000);
-  return c.kode === 200 ? c : h;
+/* Memulai model utama. Kalau gagal atau belum bersuara, model cadangan ikut berlomba. */
+function tanyaGemini(badan, cari) {
+  return new Promise((selesai, gagal) => {
+    const jalan = [];
+    const galat = [];
+    let menang = false;
+    let sudahCadangan = false;
+    const lari = (nama, pakaiCari) => {
+      const pemutus = new AbortController();
+      jalan.push(pemutus);
+      mulaiModel(nama, badan, pakaiCari, pemutus).then((h) => {
+        if (menang) { pemutus.abort(); return; }
+        menang = true;
+        bersih();
+        jalan.forEach((x) => { if (x !== pemutus) x.abort(); });
+        selesai(h);
+      }, (e) => {
+        if (menang) return;
+        galat.push(e);
+        if (pakaiCari) tanpaCariSampai = Date.now() + 3600000;
+        if (kunciDitolak(e)) { menang = true; bersih(); gagal(e); return; }
+        if (!sudahCadangan) lariCadangan();
+        else if (galat.length === jalan.length) { menang = true; bersih(); gagal(galat[0]); }
+      });
+    };
+    const lariCadangan = () => { if (!menang && !sudahCadangan) { sudahCadangan = true; lari(cari ? model() : cadangan(), false); } };
+    const jeda = setTimeout(lariCadangan, cari ? 9000 : JEDA_CADANGAN);
+    const habis = setTimeout(() => { if (!menang) { menang = true; jalan.forEach((x) => x.abort()); gagal(Object.assign(new Error('lama'), { kode: 408, json: {} })); } }, 25000);
+    const bersih = () => { clearTimeout(jeda); clearTimeout(habis); };
+    lari(model(), cari);
+  });
 }
-const kunciDitolak = (h) => h.kode === 401 || /api key/i.test(String((h.json.error && h.json.error.message) || ''));
+const kunciDitolak = (h) => h.kode === 401 || /api key/i.test(String((h.json && h.json.error && h.json.error.message) || ''));
+
+/* Meneruskan potongan sambil menjaga supaya aliran yang berhenti di tengah tidak ditunggu selamanya. */
+async function* potongan(h) {
+  yield h.pertama;
+  for (;;) {
+    let jeda;
+    const batas = new Promise((ok) => { jeda = setTimeout(() => ok({ done: true, terputus: true }), 12000); });
+    const p = await Promise.race([h.aliran.next(), batas]);
+    clearTimeout(jeda);
+    if (p.done) { if (p.terputus) h.pemutus.abort(); return; }
+    yield p.value;
+  }
+}
 
 function jelaskan(hasil) {
   if (kunciDitolak(hasil) || hasil.kode === 403) return 'GOOGLE_API_KEY di Vercel ditolak Google. Pengelola perlu memeriksa kuncinya.';
   if (hasil.kode === 404) return 'Model AI "' + model() + '" tidak tersedia untuk kunci ini. Pengelola bisa menggantinya lewat GEMINI_MODEL di Vercel.';
   if (hasil.kode === 408) return 'AI terlalu lama menjawab. Coba lagi sebentar.';
+  if (hasil.kode === 204) return 'AI tidak memberi jawaban. Coba tulis pertanyaannya dengan cara lain.';
   if (hasil.kode === 429) return 'Kuota AI sedang habis. Coba lagi beberapa saat lagi.';
   return 'Layanan AI sedang bermasalah (kode ' + hasil.kode + '). Coba lagi sebentar.';
 }
@@ -167,24 +227,44 @@ async function jawab(request) {
   const mode = Object.hasOwn(PERAN, String(kiriman.taskMode)) ? String(kiriman.taskMode) : 'browsing';
   const [resmi, pesanan] = await Promise.all([dataResmi(), infoPesanan(pesan, alamatIp(request))]);
   const badan = { systemInstruction: { parts: [{ text: instruksi(mode, resmi, pesanan) }] }, contents: percakapan(kiriman.history, pesan) };
-  const hasil = await tanyaGemini(badan, mode !== 'brief_builder' && statusAi().supportsWebSearch);
-  if (hasil.kode !== 200) return balas({ ok: false, aiStatus: statusAi(), message: jelaskan(hasil) });
-
-  const calon = (hasil.json.candidates || [])[0] || {};
-  const reply = ((calon.content && calon.content.parts) || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
-  if (!reply) return balas({ ok: false, aiStatus: statusAi(), message: 'AI tidak memberi jawaban. Coba tulis pertanyaannya dengan cara lain.' });
-
+  let hasil;
+  try {
+    hasil = await tanyaGemini(badan, mode !== 'brief_builder' && statusAi().supportsWebSearch);
+  } catch (e) {
+    return balas({ ok: false, aiStatus: statusAi(), message: jelaskan(e) });
+  }
   const sumber = new Map();
-  ((calon.groundingMetadata && calon.groundingMetadata.groundingChunks) || []).forEach((g) => {
-    const w = g && g.web;
-    if (w && /^https:\/\//i.test(w.uri || '') && !sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri });
+  let reply = '';
+  const catat = (p) => { reply += p.teks; p.sumber.forEach((w) => { if (!sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri }); }); };
+  const akhir = () => ({ ok: true, mode: 'gemini', model: hasil.nama, aiStatus: statusAi(), sources: [...sumber.values()].slice(0, 6), webSearchUsed: Boolean(hasil.cari) && sumber.size > 0 });
+
+  if (kiriman.alir !== true) {
+    for await (const p of potongan(hasil)) catat(p);
+    if (!reply.trim()) return balas({ ok: false, aiStatus: statusAi(), message: 'AI tidak memberi jawaban. Coba tulis pertanyaannya dengan cara lain.' });
+    return balas({ ...akhir(), reply: reply.trim() });
+  }
+  const sandi = new TextEncoder();
+  const keluar = new ReadableStream({
+    async start(k) {
+      const tulis = (isi) => k.enqueue(sandi.encode(JSON.stringify(isi) + '\n'));
+      try {
+        for await (const p of potongan(hasil)) { catat(p); if (p.teks) tulis({ t: p.teks }); }
+        tulis({ akhir: akhir() });
+      } catch (e) {
+        console.error('ai aliran', e);
+        tulis({ akhir: { ...akhir(), terputus: true } });
+      }
+      k.close();
+    },
+    cancel() { hasil.pemutus.abort(); }
   });
-  return balas({ ok: true, mode: 'gemini', aiStatus: statusAi(), reply, sources: [...sumber.values()].slice(0, 6), webSearchUsed: Boolean(hasil.cari) && sumber.size > 0 });
+  return new Response(keluar, { headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' } });
 }
 
 export default {
   async fetch(request) {
-    if (request.method === 'GET') return balas({ ok: true, aiStatus: statusAi() });
+    /* Halaman memanggil ini saat dibuka, sekalian menyiapkan data katalog supaya pertanyaan pertama tidak menunggu. */
+    if (request.method === 'GET') { if (kunci()) await dataResmi(); return balas({ ok: true, aiStatus: statusAi() }); }
     if (request.method !== 'POST') return balas({ ok: false, message: 'Metode tidak didukung.' }, 405);
     try {
       return await jawab(request);

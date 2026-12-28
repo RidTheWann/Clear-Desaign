@@ -778,3 +778,8 @@ dialog.lebar { width: min(100% - 32px, 780px); }
 @media (max-width: 860px) { .dok .harga-mulai span { display: grid; align-content: end; min-height: 2lh; } }
 .pil-luncur { position: absolute; z-index: -1; border-radius: 99px; background: var(--tinta); pointer-events: none; }
 .luncur.pakai-pil > [aria-current], .luncur.pakai-pil > [aria-selected="true"], .luncur.pakai-pil > [aria-pressed="true"] { background: transparent; }
+.mengalir > :last-child > :last-child:not(ul, ol, h4)::after, .mengalir > :last-child > :is(ul, ol):last-child > li:last-child::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 5px; border-radius: 50%; background: var(--magenta); vertical-align: baseline; }
+/* Pertanyaan naik ke atas layar dan jawabannya mengalir tepat di bawahnya, tidak tertutup kotak ketik. */
+#pesan-ai > .dari-saya { scroll-margin-top: 92px; }
+#pesan-ai > :last-child:is(.dari-ai, .berpikir) { min-height: calc(100svh - 300px); align-content: start; }
+#pesan-ai > .berpikir:last-child { align-items: flex-start; }

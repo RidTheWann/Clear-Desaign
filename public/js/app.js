@@ -132,6 +132,34 @@
     kerja.then((res) => berhasil(res), () => gagal('Tidak bisa terhubung ke server. Periksa internet Anda, lalu coba lagi.'));
   }
 
+  /* Jawaban AI dibaca sambil datang. Tiap baris berisi satu potongan teks, baris terakhir berisi keterangan. */
+  function alirkanAi(isi, saatTeks, berhasil, gagal) {
+    if (window.CD_CONTOH || !window.TextDecoder || !window.ReadableStream) { panggil('tanyaAi', [isi], berhasil, gagal); return; }
+    const putus = 'Tidak bisa terhubung ke server. Periksa internet Anda, lalu coba lagi.';
+    fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ alir: true }, isi)) }).then((r) => {
+      if (!r.body || (r.headers.get('content-type') || '').indexOf('ndjson') === -1) return r.json();
+      const baca = r.body.getReader();
+      const sandi = new TextDecoder();
+      let sisa = '';
+      let teks = '';
+      let akhir = null;
+      const olah = (b) => {
+        if (!b.trim()) return;
+        const p = JSON.parse(b);
+        if (p.t) { teks += p.t; saatTeks(teks); }
+        if (p.akhir) akhir = p.akhir;
+      };
+      const lanjut = () => baca.read().then((x) => {
+        sisa += x.done ? '' : sandi.decode(x.value, { stream: true });
+        const baris = sisa.split('\n');
+        sisa = x.done ? '' : baris.pop();
+        baris.forEach(olah);
+        return x.done ? Object.assign({ ok: true }, akhir, { reply: teks.trim() }) : lanjut();
+      });
+      return lanjut();
+    }).then(berhasil, () => gagal(putus));
+  }
+
   /* Menanyakan apakah GOOGLE_API_KEY sudah diisi di Vercel. */
   function cekAi() {
     if (window.CD_CONTOH) return;
@@ -1090,7 +1118,7 @@
   }
 
   function pisahDraf(teks) {
-    const m = String(teks || '').match(/\[DRAF_BRIEF\]([\s\S]*?)\[\/DRAF_BRIEF\]/);
+    const m = String(teks || '').match(/\[DRAF_BRIEF\]([\s\S]*?)(?:\[\/DRAF_BRIEF\]|$)/);
     if (!m) return { utama: String(teks || ''), draf: '' };
     return { utama: String(teks).replace(m[0], '\n').trim(), draf: m[1].trim() };
   }
@@ -1146,7 +1174,7 @@
       }
     }
     area.appendChild(div);
-    div.scrollIntoView({ block: dari === 'user' ? 'nearest' : 'start' });
+    if (!opsi || !opsi.diam) div.scrollIntoView({ block: dari === 'user' ? 'nearest' : 'start' });
     return div;
   }
 
@@ -1154,23 +1182,48 @@
     const teks = String(mentah || '').trim();
     const btn = el('btn-kirim-ai');
     if (!teks || btn.disabled) return;
-    tambahPesan('user', teks);
+    tambahPesan('user', teks, { diam: true });
     state.riwayatAi.push({ sender: 'user', text: teks });
     state.riwayatAi = state.riwayatAi.slice(-10);
     const mikir = document.createElement('div');
     mikir.className = 'berpikir';
-    mikir.innerHTML = '<i></i><i></i><span>Mencari jawaban</span>';
+    mikir.innerHTML = '<i></i><i></i><span>Sedang menulis</span>';
     el('pesan-ai').appendChild(mikir);
+    const tanyaku = mikir.previousElementSibling;
+    if (tanyaku) tanyaku.scrollIntoView({ block: 'start' });
     sibuk(btn, true, 'Menunggu');
     const gagal = (g, atur) => { mikir.remove(); sibuk(btn, false); tambahPesan('bot', g, { galat: true, atur: atur === true }); };
-    panggil('tanyaAi', [{ message: teks, taskMode: state.modeAi, history: state.riwayatAi }], (res) => {
+    /* Selama mengalir, jawaban digambar paling sering tiap 80 milidetik supaya tetap ringan di HP lama. */
+    let wadah = null;
+    let terbaru = '';
+    let jeda = 0;
+    const lukis = () => {
+      jeda = 0;
+      if (!wadah) return;
+      const p = pisahDraf(terbaru.replace(/\[\/?[A-Z_]*$/, ''));
+      wadah.innerHTML = '<div class="isi">' + formatAi(p.utama) + '</div>' + (p.draf ? '<div class="draf"><strong>Draf brief</strong>\n' + esc(p.draf) + '</div>' : '');
+    };
+    const mengalir = (isi) => {
+      terbaru = isi;
+      if (!wadah) {
+        wadah = document.createElement('div');
+        wadah.className = 'dari-ai mengalir';
+        mikir.replaceWith(wadah);
+        el('pesan-ai').setAttribute('aria-busy', 'true');
+        lukis();
+      } else if (!jeda) jeda = setTimeout(lukis, 80);
+    };
+    const beres = () => { clearTimeout(jeda); el('pesan-ai').removeAttribute('aria-busy'); if (wadah) { const w = wadah; wadah = null; return w; } return null; };
+    alirkanAi({ message: teks, taskMode: state.modeAi, history: state.riwayatAi }, mengalir, (res) => {
+      const lama = beres();
       if (res && res.aiStatus) { state.ai = res.aiStatus; gambarStatusAi(); }
       if (!res || !res.ok) { gagal(pesanDari(res, 'AI belum merespons. Coba lagi sebentar.'), Boolean(res && res.needsSetup)); return; }
       mikir.remove();
       sibuk(btn, false);
-      tambahPesan('bot', res.reply, { sources: res.sources, web: res.webSearchUsed });
+      const jadi = tambahPesan('bot', res.reply, { sources: res.sources, web: res.webSearchUsed, diam: Boolean(lama) });
+      if (lama) lama.replaceWith(jadi);
       state.riwayatAi.push({ sender: 'bot', text: res.reply });
-    }, gagal);
+    }, (g) => { const lama = beres(); if (lama) lama.remove(); gagal(g); });
   }
 
   function pakaiBrief(teks) {
