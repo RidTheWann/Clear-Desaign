@@ -476,15 +476,28 @@
     if (ganti) requestAnimationFrame(() => { if (state.format === nama) gambarFormat(nama, true); });
     else gambarFormat(nama, false);
   }
+  const LENTUR = 'cubic-bezier(.3, 1.32, .5, 1)';
   let gerakFormat = [];
+  /* Kotak elemen seperti yang sedang terlihat, dihitung dari titik tengah bingkai. */
+  function kotakDari(unsur, pusat) {
+    const k = unsur.getBoundingClientRect();
+    return { x: k.left + k.width / 2 - pusat.x, y: k.top + k.height / 2 - pusat.y, w: k.width, h: k.height };
+  }
   function gambarFormat(nama, bergerak) {
     const f = FORMAT[nama];
     const papan = el('papan');
     const bingkai = papan.parentNode;
-    const animasi = bergerak && !kurangiGerak.matches && Boolean(bingkai.animate);
+    const animasi = bergerak && papan.dataset.format !== nama && !kurangiGerak.matches && Boolean(bingkai.animate);
+    const lingkaran = semua('#papan .t');
+    const potret = () => {
+      const k = bingkai.getBoundingClientRect();
+      const pusat = { x: k.left + k.width / 2, y: k.top + k.height / 2 };
+      return [kotakDari(bingkai, pusat)].concat(lingkaran.map((t) => kotakDari(t, pusat)));
+    };
+    /* Dibaca sebelum animasi lama dibatalkan, jadi ketukan cepat melanjutkan gerakan dari posisi terakhir. */
+    const lama = animasi ? potret() : null;
     gerakFormat.forEach((a) => a.cancel());
     gerakFormat = [];
-    const lama = animasi ? [bingkai.offsetWidth, bingkai.offsetHeight] : null;
     const tulis = (id, teks) => { if (el(id).textContent !== teks) el(id).textContent = teks; };
     if (papan.dataset.format !== nama || !bergerak) {
       papan.dataset.format = nama;
@@ -498,35 +511,69 @@
     const harga = (state.katalog || []).filter((p) => p.jenisDesain === kategoriUntuk(f)).map((p) => parseInt(p.harga, 10) || 0);
     tulis('mulai-harga', harga.length ? rupiah(Math.min.apply(null, harga)) : (state.katalog || state.galatKatalog ? 'Lihat katalog' : 'Memuat harga'));
     if (!animasi) return;
-    /* Ukuran baru dipasang sekali, lalu bingkai ditarik dari ukuran lama memakai transform. */
-    const skala = 'scale(' + (lama[0] / bingkai.offsetWidth).toFixed(4) + ',' + (lama[1] / bingkai.offsetHeight).toFixed(4) + ')';
-    const halus = 'cubic-bezier(.2, .9, .25, 1)';
-    gerakFormat = [
-      bingkai.animate([{ transform: skala }, { transform: 'none' }], { duration: 320, easing: halus }),
-      papan.animate([{ opacity: akar.classList.contains('ada-gl') ? 1 : .25 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' })
-    ];
+    /* Tata letak baru dipasang sekali. Bingkai dan tiap lingkaran lalu ditarik dari tempat lamanya memakai transform. */
+    const baru = potret();
+    const sx = lama[0].w / baru[0].w;
+    const sy = lama[0].h / baru[0].h;
+    const waktu = { duration: 560, easing: LENTUR };
+    gerakFormat.push(bingkai.animate([{ transform: 'scale(' + sx + ',' + sy + ')' }, { transform: 'none' }], waktu));
+    lingkaran.forEach((t, i) => {
+      const p = lama[i + 1];
+      const q = baru[i + 1];
+      if (!p.w || !q.w) return;
+      gerakFormat.push(t.animate([{ transform: 'translate(' + (p.x / sx - q.x) + 'px,' + (p.y / sy - q.y) + 'px) scale(' + p.w / (q.w * sx) + ',' + p.h / (q.h * sy) + ')' }, { transform: 'none' }], waktu));
+    });
+    if (nama === 'video') semua('#papan .d, #papan .e').forEach((x) => gerakFormat.push(x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 220, fill: 'backwards' })));
+    const muncul = (id, tunda, jarak) => gerakFormat.push(el(id).animate([{ opacity: 0, transform: 'translateY(' + jarak + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: tunda, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' }));
+    muncul('papan-judul', 110, 22);
+    muncul('papan-sub', 180, 14);
+    muncul('mulai-harga', 60, 10);
   }
 
   /* Pil penanda aktif: posisinya pindah sekali, luncurannya memakai transform supaya dikerjakan GPU. */
   function pasangLuncur() {
-    if (!window.CSS || !CSS.supports('anchor-scope: --a')) return;
+    if (!Element.prototype.animate || !window.MutationObserver) return;
+    const jangkar = Boolean(window.CSS && CSS.supports('(anchor-name: --a) and (anchor-scope: --a)'));
     const AKTIF = ':scope > [aria-current], :scope > [aria-selected="true"], :scope > [aria-pressed="true"]';
     const posisi = new WeakMap();
-    const baca = (w) => { const b = w.querySelector(AKTIF); return b && b.offsetWidth ? [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight] : null; };
+    const gerak = new WeakMap();
+    const baca = (w) => { const b = w.querySelector(AKTIF); return b && b.offsetWidth ? { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight } : null; };
+    /* Peramban tanpa CSS anchor positioning memakai elemen pil biasa. */
+    const taruh = (w, k) => {
+      if (jangkar) return;
+      let pil = w.querySelector(':scope > .pil-luncur');
+      if (!pil) { pil = document.createElement('i'); pil.className = 'pil-luncur'; pil.setAttribute('aria-hidden', 'true'); w.appendChild(pil); w.classList.add('pakai-pil'); }
+      pil.hidden = !k;
+      if (k) pil.style.cssText = 'left:' + k.x + 'px;top:' + k.y + 'px;width:' + k.w + 'px;height:' + k.h + 'px';
+    };
+    const pindah = (w) => {
+      const dulu = posisi.get(w);
+      const pil = jangkar ? w : w.querySelector(':scope > .pil-luncur');
+      const lama = gerak.get(w);
+      let m = null;
+      if (lama && lama.playState === 'running') m = new DOMMatrix(getComputedStyle(pil, jangkar ? '::before' : null).transform);
+      const kini = baca(w);
+      posisi.set(w, kini);
+      if (lama) lama.cancel();
+      taruh(w, kini);
+      if (!dulu || !kini || kurangiGerak.matches || (dulu.x === kini.x && dulu.y === kini.y)) return;
+      const x = dulu.x + dulu.w / 2 - kini.x - kini.w / 2 + (m ? m.m41 : 0);
+      const y = dulu.y + dulu.h / 2 - kini.y - kini.h / 2 + (m ? m.m42 : 0);
+      const opsi = { id: 'luncur', duration: 440, easing: 'cubic-bezier(.25, 1.06, .4, 1)' };
+      if (jangkar) opsi.pseudoElement = '::before';
+      gerak.set(w, (jangkar ? w : w.querySelector(':scope > .pil-luncur')).animate([{ transform: 'translate(' + x + 'px,' + y + 'px) scaleX(' + dulu.w * (m ? m.m11 : 1) / kini.w + ')' }, { transform: 'none' }], opsi));
+    };
     const pantau = new MutationObserver((catatan) => {
-      new Set(catatan.map((c) => c.target.parentNode)).forEach((w) => {
-        if (!w || !w.classList.contains('luncur')) return;
-        const dulu = posisi.get(w);
-        const kini = baca(w);
-        posisi.set(w, kini);
-        if (!dulu || !kini || kurangiGerak.matches || (dulu[0] === kini[0] && dulu[1] === kini[1])) return;
-        const x = dulu[0] + dulu[2] / 2 - kini[0] - kini[2] / 2;
-        const y = dulu[1] + dulu[3] / 2 - kini[1] - kini[3] / 2;
-        w.getAnimations({ subtree: true }).filter((a) => a.id === 'luncur').forEach((a) => a.cancel());
-        w.animate([{ transform: 'translate(' + x + 'px,' + y + 'px) scaleX(' + (dulu[2] / kini[2]).toFixed(4) + ')' }, { transform: 'none' }], { id: 'luncur', pseudoElement: '::before', duration: 300, easing: 'cubic-bezier(.2, .9, .25, 1)' });
-      });
+      new Set(catatan.map((c) => c.target.parentNode)).forEach((w) => { if (w && w.classList.contains('luncur')) pindah(w); });
     });
-    semua('.luncur').forEach((w) => { posisi.set(w, baca(w)); pantau.observe(w, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed'] }); });
+    const ukurUlang = window.ResizeObserver ? new ResizeObserver((isi) => isi.forEach((e) => { const k = baca(e.target); posisi.set(e.target, k); taruh(e.target, k); })) : null;
+    semua('.luncur').forEach((w) => {
+      const k = baca(w);
+      posisi.set(w, k);
+      taruh(w, k);
+      pantau.observe(w, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed'] });
+      if (ukurUlang) ukurUlang.observe(w);
+    });
   }
 
   /* ---------- Katalog ---------- */

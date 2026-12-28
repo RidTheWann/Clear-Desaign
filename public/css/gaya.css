@@ -773,7 +773,8 @@ dialog.lebar { width: min(100% - 32px, 780px); }
 /* Pergantian contoh desain: ukurannya berubah sekali, geraknya hanya transform dan opacity (lihat pilihFormat). */
 .meja { contain: layout style; }
 .dok { contain: layout style; }
-.format button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-:root[data-ringan] .format button { transition: none; }
+.format button { transition: color .16s .05s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* Tinggi dok tetap di HP, supaya isi di bawahnya tidak melompat saat contoh diganti. */
 @media (max-width: 860px) { .dok .harga-mulai span { display: grid; align-content: end; min-height: 2lh; } }
+.pil-luncur { position: absolute; z-index: -1; border-radius: 99px; background: var(--tinta); pointer-events: none; }
+.luncur.pakai-pil > [aria-current], .luncur.pakai-pil > [aria-selected="true"], .luncur.pakai-pil > [aria-pressed="true"] { background: transparent; }
