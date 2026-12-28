@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearDesign — Solusi Layanan Desain &amp; Video Digital Transparan</title>
+<meta name="description" content="Pesan poster, logo, konten media sosial, dan video. Harga jelas dari awal, progres bisa dilacak dengan satu kode pesanan.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ClearDesign — Solusi Layanan Desain &amp; Video Digital Transparan">
+<meta property="og:description" content="Pesan poster, logo, konten media sosial, dan video. Harga jelas dari awal, progres bisa dilacak dengan satu kode pesanan.">
+<meta property="og:locale" content="id_ID">
+<link rel="icon" href="/ikon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,100..1000,0..100&amp;display=swap">
+<script src="/js/tema.js"></script>
+<link rel="stylesheet" href="/css/gaya.css">
+<script src="/js/konfigurasi.js" defer></script>
+<script src="/js/app.js" defer></script>
+<script src="/js/tinta.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-katalog" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></symbol>
+  <symbol id="i-pesan" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol>
+  <symbol id="i-lacak" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.500 10.500h7"/></symbol>
+  <symbol id="i-centang" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-silang" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-mata" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+
+  <symbol id="i-surya" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/></symbol>
+  <symbol id="i-bulan" viewBox="0 0 24 24"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/></symbol>
+  <symbol id="i-geser" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+  <symbol id="i-panah" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+
+  <symbol id="g-poster" viewBox="0 0 240 180">
+    <g stroke="#16143c" stroke-width="1.500"><path d="M62 16h9M62 158h9M169 16h9M169 158h9M74 4v9M166 4v9M74 161v9M166 161v9"/></g>
+    <path d="M80 22h92v142H80z" fill="#16143c" opacity=".16"/>
+    <path d="M74 16h92v142H74z" fill="#fff"/>
+    <svg x="74" y="16" width="92" height="142" viewBox="0 0 92 142"><g style="isolation:isolate"><circle cx="30" cy="42" r="40" fill="#00a9e0" style="mix-blend-mode:multiply"/><circle cx="64" cy="66" r="30" fill="#ff2f8b" style="mix-blend-mode:multiply"/><path d="M0 84h92v58H0z" fill="#ffdf3a" style="mix-blend-mode:multiply"/></g><path d="M9 106h58v9H9zM9 119h42v9H9zM9 132h30v3H9z" fill="#16143c"/></svg>
+  </symbol>
+  <symbol id="g-logo" viewBox="0 0 240 180">
+    <g transform="rotate(-7 100 92)"><path d="M32 56h128v78H32z" fill="#16143c" opacity=".18"/><path d="M26 50h128v78H26z" fill="#fff"/><circle cx="54" cy="80" r="15" fill="#00a9e0"/><circle cx="69" cy="80" r="15" fill="#ff2f8b" style="mix-blend-mode:multiply"/><path d="M39 106h52v7H39zM39 117h34v3H39z" fill="#16143c"/></g>
+    <circle cx="180" cy="112" r="42" fill="#16143c" opacity=".18"/><circle cx="175" cy="107" r="42" fill="#fff"/><circle cx="175" cy="107" r="37" fill="none" stroke="#16143c" stroke-width="2" stroke-dasharray="3 5"/>
+    <circle cx="167" cy="106" r="17" fill="#00a9e0"/><circle cx="184" cy="106" r="17" fill="#ff2f8b" style="mix-blend-mode:multiply"/>
+  </symbol>
+  <symbol id="g-sosmed" viewBox="0 0 240 180">
+    <rect x="48" y="14" width="86" height="156" rx="11" fill="#16143c"/><path d="M54 24h74v136H54z" fill="#fff"/>
+    <circle cx="64" cy="34" r="5" fill="#ff2f8b"/><path d="M73 31h28v5H73z" fill="#16143c"/>
+    <svg x="54" y="44" width="74" height="86" viewBox="0 0 74 86"><path d="M0 0h74v86H0z" fill="#ff2f8b"/><circle cx="62" cy="66" r="38" fill="#ffd21f"/><path d="M8 14h42v10H8zM8 28h30v10H8z" fill="#fff"/></svg>
+    <path d="M62 139c-5-5-1-9 2-6 3-3 7 1 2 6l-2 2z" fill="#e4006d"/><path d="M76 135h34v4H76zM60 148h56v4H60z" fill="#16143c" opacity=".35"/>
+    <path d="M152 50h56v70h-56z" fill="#fff"/><svg x="152" y="50" width="56" height="70" viewBox="0 0 56 70"><circle cx="16" cy="18" r="26" fill="#00a9e0"/><path d="M0 40h56v30H0z" fill="#ffdf3a" style="mix-blend-mode:multiply"/><path d="M7 50h34v7H7z" fill="#16143c"/></svg>
+    <path d="M152 128h26v32h-26zM182 128h26v32h-26z" fill="#fff"/><circle cx="165" cy="144" r="9" fill="#ff2f8b"/><path d="M188 138h14v12h-14z" fill="#00a9e0"/>
+  </symbol>
+  <symbol id="g-video" viewBox="0 0 240 180">
+    <path d="M38 28h176v100H38z" fill="#16143c" opacity=".2"/><path d="M32 22h176v100H32z" fill="#00a9e0"/>
+    <svg x="32" y="22" width="176" height="100" viewBox="0 0 176 100"><circle cx="132" cy="70" r="62" fill="#ff2f8b" style="mix-blend-mode:multiply"/></svg>
+    <path d="M106 52l34 20-34 20z" fill="#fff"/><path d="M78 106h84v7H78z" fill="#fff"/>
+    <path d="M32 136h70v12H32z" fill="#e4006d"/><path d="M105 136h46v12h-46z" fill="#2a2cb0"/><path d="M154 136h54v12h-54z" fill="#16143c"/><path d="M32 152h120v8H32z" fill="#ffd21f"/>
+    <path d="M118 130v36" stroke="#16143c" stroke-width="2.500"/><path d="M112 126h12v7l-6 5-6-5z" fill="#16143c"/>
+  </symbol>
+  <symbol id="g-ilustrasi" viewBox="0 0 240 180">
+    <path d="M28 146h184" stroke="#16143c" stroke-width="3"/>
+    <path d="M40 100h22v45H40z" fill="#00a9e0"/><path d="M68 76h22v69H68z" fill="#ff2f8b"/><path d="M96 46h22v99H96z" fill="#2a2cb0"/>
+    <path d="M150 104h40l-6 41h-28z" fill="#e4006d"/><path d="M147 96h46v11h-46z" fill="#16143c"/>
+    <path d="M170 96C168 70 150 62 140 64c0 18 12 30 30 32z" fill="#00a9e0"/><path d="M170 96c0-34 16-50 34-50 2 26-12 46-34 50z" fill="#0a7547" /><path d="M170 96c-2-26-4-42 0-60 10 18 8 40 0 60z" fill="#2fae74"/>
+    <circle cx="164" cy="121" r="2.500" fill="#fff"/><circle cx="178" cy="121" r="2.500" fill="#fff"/><path d="M166 129c3 3 7 3 10 0" stroke="#fff" stroke-width="2" fill="none"/>
+  </symbol>
+</svg>
+
+<a class="lewati" href="#isi">Langsung ke isi</a>
+<div class="pemberitahuan" id="pemberitahuan" hidden>Halaman ini belum terhubung ke Google Apps Script, jadi katalog dan pesanan tidak bisa dimuat.</div>
+
+<header class="kepala">
+  <div class="kaca">
+    <button type="button" class="merek" data-aksi="buka" data-view="beranda" aria-label="ClearDesign, ke beranda"><svg viewBox="0 0 36 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#00a9e0"/><circle class="lingkar" cx="24" cy="12" r="12" fill="#ff2f8b"/></svg><span>ClearDesign</span></button>
+    <nav class="menu luncur" aria-label="Menu utama">
+      <button type="button" data-aksi="buka" data-view="beranda">Beranda</button>
+      <button type="button" data-aksi="buka" data-view="katalog">Katalog</button>
+      <button type="button" data-aksi="buka" data-view="pesan">Pesan</button>
+      <button type="button" data-aksi="buka" data-view="lacak">Lacak</button>
+      <button type="button" data-aksi="buka" data-view="ai">Riset AI</button>
+    </nav>
+    <button type="button" class="bulat" id="btn-tema" aria-label="Ganti mode terang atau gelap"><svg class="ikon surya" aria-hidden="true"><use href="#i-surya"/></svg><svg class="ikon bulan" aria-hidden="true"><use href="#i-bulan"/></svg></button>
+    <button type="button" class="btn garis ringkas" data-aksi="buka" data-view="desainer">Desainer</button>
+  </div>
+</header>
+
+<main id="isi" tabindex="-1">
+<!-- BERANDA -->
+<section class="view aktif" id="view-beranda">
+  <div class="hero">
+    <div class="panggung">
+      <canvas id="tinta" aria-hidden="true"></canvas>
+      <div class="hero-teks">
+        <h1 tabindex="-1">Pesan desain, harganya jelas dari awal</h1>
+        <p>Poster, logo, konten media sosial, dan video. Pilih paket, kirim brief, lalu pantau hasilnya dengan satu kode pesanan.</p>
+        <div class="baris">
+          <button type="button" class="btn" data-aksi="buka" data-view="katalog">Lihat paket dan harga</button>
+          <button type="button" class="btn garis" data-aksi="buka-bab" data-bab="1">Baca panduan pemula</button>
+        </div>
+      </div>
+      <div class="meja">
+        <div class="bingkai" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <div class="papan" id="papan" data-format="poster">
+            <div class="t a"></div><div class="t b"></div><div class="t c"></div>
+            <b id="papan-judul">Malam<br>Musik<br>Kampus</b><span id="papan-sub">Sabtu 19.00, Aula Barat</span>
+            <div class="d"></div><div class="e"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dok kaca">
+        <div class="format luncur" role="tablist" aria-label="Contoh jenis desain">
+          <button type="button" role="tab" data-aksi="format" data-format="poster" aria-selected="true">Poster</button>
+          <button type="button" role="tab" data-aksi="format" data-format="logo" aria-selected="false">Logo</button>
+          <button type="button" role="tab" data-aksi="format" data-format="feed" aria-selected="false">Feed</button>
+          <button type="button" role="tab" data-aksi="format" data-format="video" aria-selected="false">Video</button>
+        </div>
+        <div class="ukuran" id="papan-ukuran" aria-live="polite">A4, 210 × 297 mm</div>
+        <div class="harga-mulai"><span id="mulai-label">Desain poster mulai</span><strong id="mulai-harga">Memuat harga</strong></div>
+        <button type="button" class="btn pekat" id="mulai-tombol" data-aksi="buka-kategori" data-kategori="Desain Poster">Lihat paket poster</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pita">
+    <div class="wadah">
+      <h2>Mau mulai dari mana?</h2>
+      <div class="bento">
+        <article class="petak mawar l7">
+          <h3>Paket katalog</h3>
+          <p>Harga dan isi paket sudah tetap. Dikerjakan sekali jadi sesuai brief, tanpa revisi konsep atau selera, dan dilindungi 1x garansi koreksi bila ada salah ketik atau hasil melenceng dari brief.</p>
+          <ol class="langkah dua-kolom">
+            <li>Pilih paket dan isi brief</li><li>Transfer, unggah bukti bayar</li><li>Lihat pratinjau di Lacak</li><li>Setujui atau klaim garansi</li>
+          </ol>
+          <button type="button" class="btn pekat" data-aksi="buka" data-view="katalog">Pilih paket</button>
+        </article>
+        <article class="petak kuning l5">
+          <h3>Sudah memesan?</h3>
+          <p>Masukkan kode pesanan untuk melihat progres dan pratinjaunya.</p>
+          <form class="tumpuk" id="form-lacak-cepat">
+            <label class="sr" for="input-kode-cepat">Kode pesanan</label>
+            <input class="kolom" id="input-kode-cepat" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="30" placeholder="CD-202612-001" required>
+            <button type="submit" class="btn pekat">Lacak pesanan</button>
+          </form>
+        </article>
+        <article class="petak tinta l5">
+          <h3>Belum tahu mau minta apa?</h3>
+          <p>Tanyakan ke AI, lalu pakai jawabannya sebagai brief.</p>
+          <div class="usul-cepat">
+            <button type="button" data-aksi="mode-ai" data-mode="brief_builder">Susun brief dari cerita saya<svg class="ikon" aria-hidden="true"><use href="#i-panah"/></svg></button>
+            <button type="button" data-aksi="mode-ai" data-mode="browsing">Cari warna dan gaya desain<svg class="ikon" aria-hidden="true"><use href="#i-panah"/></svg></button>
+            <button type="button" data-aksi="mode-ai" data-mode="konsultasi">Rekomendasikan paket<svg class="ikon" aria-hidden="true"><use href="#i-panah"/></svg></button>
+          </div>
+        </article>
+        <article class="petak sian l7">
+          <h3>Request khusus</h3>
+          <p>Untuk kebutuhan yang tidak ada di katalog, atau bila Anda perlu kuota revisi konsep. Harga dan jatah revisi disepakati dulu, baru Anda membayar.</p>
+          <ol class="langkah dua-kolom">
+            <li>Isi kebutuhan, empat tahap</li><li>Terima harga dan jatah revisi</li><li>Setuju, atau minta penyesuaian</li><li>Bayar, tinjau, dan revisi</li>
+          </ol>
+          <button type="button" class="btn pekat" data-aksi="request-khusus">Ajukan request khusus</button>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="pita buku" id="buku">
+    <div class="wadah buku-grid">
+      <nav class="daftar-bab kaca luncur" aria-label="Bab panduan">
+        <button type="button" data-aksi="bab" data-bab="1" aria-current="true"><span>1</span>Jenis desain</button>
+        <button type="button" data-aksi="bab" data-bab="2"><span>2</span>Elemen dan huruf</button>
+        <button type="button" data-aksi="bab" data-bab="3"><span>3</span>Warna dan resolusi</button>
+        <button type="button" data-aksi="bab" data-bab="4"><span>4</span>Format file</button>
+        <button type="button" data-aksi="bab" data-bab="5"><span>5</span>Brief dan revisi</button>
+        <span class="baca" aria-hidden="true"></span>
+      </nav>
+
+      <div>
+        <!-- Bab 1 -->
+        <article class="bab aktif" data-isi-bab="1">
+          <div class="bab-kepala">
+            <h2 tabindex="-1">Lima bidang desain yang sering dipesan</h2>
+            <p>Kenali dulu bidangnya supaya Anda tahu harus meminta apa.</p>
+          </div>
+          <ul class="bidang">
+            <li>
+              <svg class="gambar dasar-kuning" aria-hidden="true"><use href="#g-logo"/></svg>
+              <div>
+                <h3>Identitas dan merek</h3>
+                <p>Wajah usaha agar mudah dikenali: logo, kartu nama, stiker kemasan. Logo punya empat jenis umum, yaitu <strong>wordmark</strong> (tulisan nama usaha), <strong>pictorial</strong> (simbol), <strong>monogram</strong> (inisial), dan <strong>maskot</strong> (tokoh karakter).</p>
+                <button type="button" class="tautan" data-aksi="buka-kategori" data-kategori="Desain Logo">Lihat paket logo</button>
+              </div>
+            </li>
+            <li>
+              <svg class="gambar dasar-sian" aria-hidden="true"><use href="#g-poster"/></svg>
+              <div>
+                <h3>Promosi dan media cetak</h3>
+                <p>Poster acara, brosur, spanduk, X-banner, dan buku menu. Sebutkan ukuran kertasnya sejak awal (A4, A3, atau meteran) agar tidak terpotong di mesin cetak.</p>
+                <button type="button" class="tautan" data-aksi="buka-kategori" data-kategori="Desain Poster">Lihat paket poster</button>
+              </div>
+            </li>
+            <li>
+              <svg class="gambar dasar-kuning" aria-hidden="true"><use href="#g-sosmed"/></svg>
+              <div>
+                <h3>Konten media sosial</h3>
+                <p>Feed Instagram (1:1 atau 4:5), Story (9:16), thumbnail YouTube (16:9), dan banner toko online. Tulisannya harus ringkas karena dibaca di layar kecil.</p>
+                <button type="button" class="tautan" data-aksi="buka-kategori" data-kategori="Konten Media Sosial">Lihat paket media sosial</button>
+              </div>
+            </li>
+            <li>
+              <svg class="gambar dasar-magenta" aria-hidden="true"><use href="#g-video"/></svg>
+              <div>
+                <h3>Video dan gambar gerak</h3>
+                <p>Reels, TikTok, dan Shorts 15 sampai 60 detik, video profil usaha, serta motion graphic. Tiga penentunya: tiga detik pembuka, subtitle yang terbaca, dan musik yang sesuai suasana.</p>
+                <button type="button" class="tautan" data-aksi="buka-kategori" data-kategori="Desain &amp; Editing Video">Lihat paket video</button>
+              </div>
+            </li>
+            <li>
+              <svg class="gambar dasar-sian" aria-hidden="true"><use href="#g-ilustrasi"/></svg>
+              <div>
+                <h3>Ilustrasi dan infografis</h3>
+                <p>Ilustrasi adalah gambar kustom seperti maskot atau kartun produk. Infografis mengubah data atau alur yang rumit menjadi diagram yang cepat dipahami. Keduanya dipesan lewat request khusus.</p>
+                <button type="button" class="tautan" data-aksi="request-khusus">Ajukan request khusus</button>
+              </div>
+            </li>
+          </ul>
+          <button type="button" class="btn garis" style="justify-self:start" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Jelaskan untuk pemula perbedaan jenis logo Wordmark, Pictorial, Monogram, dan Maskot beserta contoh usaha yang cocok untuk masing-masing.">Tanya AI soal jenis logo</button>
+          <div class="bab-kaki"><span></span><button type="button" class="btn" data-aksi="bab" data-bab="2">Lanjut ke bab 2</button></div>
+        </article>
+
+        <!-- Bab 2 -->
+        <article class="bab" data-isi-bab="2">
+          <div class="bab-kepala">
+            <h2 tabindex="-1">Empat hal yang membuat desain enak dibaca</h2>
+            <p>Anda tidak perlu bisa mendesain. Cukup tahu empat hal ini agar bisa menilai pratinjau dengan tepat.</p>
+          </div>
+          <div class="contoh">
+            <article>
+              <div class="peraga dasar-sian"><div class="pasang">
+                <figure><div class="lembar sesak"><span>PROMO!!</span><span>DISKON</span><span>MURAH</span><span>BELI 1</span><span>GRATIS</span><span>HARI INI</span><span>WA AJA</span><span>TERBATAS</span><span>BURUAN</span><span>CEK IG</span><span>ONGKIR</span><span>SEKARANG</span><span>YUK</span><span>MAMPIR</span></div><figcaption>Sesak</figcaption></figure>
+                <figure><div class="lembar lega"><b>Beli 1<br>gratis 1</b><span>Hanya hari ini</span></div><figcaption>Lega</figcaption></figure>
+              </div></div>
+              <h3>Ruang kosong</h3>
+              <p>Desain bagus tidak harus penuh di setiap sudut. Ruang kosong membuat mata tidak lelah dan pesan utama langsung terlihat.</p>
+            </article>
+            <article>
+              <div class="peraga dasar-kuning"><div class="urut">
+                <div><i>1</i><b>Pentas Seni</b></div>
+                <div><i>2</i><span>Musik, tari, dan teater mahasiswa</span></div>
+                <div><i>3</i><small>12 Maret, 19.00, Aula Barat</small></div>
+              </div></div>
+              <h3>Urutan membaca</h3>
+              <p>Judul atau promo dibaca paling awal, lalu penjelasan singkat, lalu tanggal dan alamat. Kalau semua tulisan sama besar, tidak ada yang menonjol.</p>
+            </article>
+            <article>
+              <div class="peraga dasar-magenta"><div class="huruf">
+                <div><b style="font-family:Georgia,'Times New Roman',serif">Aa</b><strong>Serif</strong>Resmi, klasik, mewah</div>
+                <div><b style="font-family:var(--isi);font-weight:500">Aa</b><strong>Sans-serif</strong>Modern, nyaman di HP</div>
+                <div><b style="font-family:'Segoe Script','Snell Roundhand','Brush Script MT',cursive">Aa</b><strong>Script</strong>Hangat, khusus judul</div>
+                <div><b style="font-variation-settings:'ROND' 100;font-weight:950;font-stretch:135%">Aa</b><strong>Display</strong>Tebal, untuk poster</div>
+              </div></div>
+              <h3>Jenis huruf</h3>
+              <p>Pakai paling banyak dua jenis huruf dalam satu desain. Hindari huruf sambung untuk paragraf.</p>
+            </article>
+            <article>
+              <div class="peraga dasar-tinta" style="color:#fff"><div class="kontras">
+                <div class="bagi" style="color:#17133a"><span style="width:60%;background:#fff">60%</span><span style="width:30%;background:#00a9e0">30%</span><span style="width:10%;background:#ffe04a">10%</span></div>
+                <div class="uji"><div><b style="background:#fff3b0;color:#fff">Diskon</b>Sulit dibaca</div><div><b style="background:#fff3b0;color:#17133a">Diskon</b>Jelas</div></div>
+              </div></div>
+              <h3>Kontras dan porsi warna</h3>
+              <p>Warna tulisan harus kontras dengan latarnya. Untuk porsi, pakai aturan 60-30-10: latar tenang, warna pendukung, lalu aksen untuk tombol atau judul.</p>
+            </article>
+          </div>
+          <button type="button" class="btn garis" style="justify-self:start" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Berikan contoh kombinasi font (font pairing) yang bagus antara judul dan teks isi untuk desain poster modern maupun elegan.">Tanya AI soal kombinasi huruf</button>
+          <div class="bab-kaki"><button type="button" class="btn garis" data-aksi="bab" data-bab="1">Bab 1</button><button type="button" class="btn" data-aksi="bab" data-bab="3">Lanjut ke bab 3</button></div>
+        </article>
+
+        <!-- Bab 3 -->
+        <article class="bab" data-isi-bab="3">
+          <div class="bab-kepala">
+            <h2 tabindex="-1">Arti warna, dan kenapa hasil cetak bisa berbeda</h2>
+            <p>Warna membawa kesan. Media menentukan bagaimana warna itu akhirnya tampil.</p>
+          </div>
+          <ul class="arti">
+            <li style="background:#ef4444;color:#1d0505"><h4>Merah dan oranye</h4><p>Energi, selera makan, promo.</p></li>
+            <li style="background:#1d4ed8;color:#fff"><h4>Biru dan navy</h4><p>Tepercaya, tenang, profesional.</p></li>
+            <li style="background:#047857;color:#fff"><h4>Hijau</h4><p>Alam, kesehatan, keuangan stabil.</p></li>
+            <li style="background:#9333ea;color:#fff"><h4>Ungu dan merah muda</h4><p>Kreatif, kecantikan, anak muda.</p></li>
+            <li style="background:#f59e0b;color:#241500"><h4>Kuning dan krem</h4><p>Ceria dan hangat, krem lebih lembut.</p></li>
+            <li style="background:#18181b;color:#f0d98a"><h4>Hitam, putih, emas</h4><p>Mewah, tegas, berkelas.</p></li>
+          </ul>
+          <div class="contoh">
+            <article>
+              <div class="peraga rgb"><div class="cahaya" aria-hidden="true"><span style="background:#f00"></span><span style="background:#0f0"></span><span style="background:#00f"></span></div></div>
+              <h3>RGB untuk layar</h3>
+              <p>Campuran cahaya, warnanya lebih menyala. Dipakai untuk HP, Instagram, video, dan web.</p>
+            </article>
+            <article>
+              <div class="peraga cmyk"><div class="cahaya" aria-hidden="true"><span style="background:#00aeef"></span><span style="background:#ec008c"></span><span style="background:#ffed00"></span></div></div>
+              <h3>CMYK untuk cetak</h3>
+              <p>Campuran tinta di kertas, hasilnya sedikit lebih kusam dari layar. Dipakai untuk poster, brosur, stiker, dan spanduk.</p>
+            </article>
+            <article>
+              <div class="peraga piksel dasar-magenta"><canvas id="dpi-rendah" width="22" height="22" aria-hidden="true"></canvas></div>
+              <h3>72 sampai 150 DPI</h3>
+              <p>Ringan dan cukup tajam untuk media sosial dan WhatsApp. Kalau dicetak besar, tepinya pecah seperti di atas.</p>
+            </article>
+            <article>
+              <div class="peraga piksel dasar-sian"><canvas id="dpi-tinggi" width="354" height="354" aria-hidden="true"></canvas></div>
+              <h3>300 DPI</h3>
+              <p>Wajib untuk hasil cetak agar huruf tidak buram. Sampaikan sejak awal kalau desain akan dicetak.</p>
+            </article>
+          </div>
+          <div class="tumpuk">
+            <h3>Empat gaya visual untuk brief Anda</h3>
+            <div class="gaya">
+              <article>
+                <div class="mini bersih" aria-hidden="true"><b>Serum pagi</b><small>Ringan, tanpa pewangi</small></div>
+                <h4>Minimalis dan bersih</h4>
+                <p class="kecil">Banyak ruang kosong, satu objek utama. Untuk teknologi dan skincare.</p>
+                <div class="tumpuk" style="gap:6px"><button type="button" class="btn pekat ringkas" data-aksi="pakai-gaya" data-gaya="Gaya Minimalis &amp; Bersih (banyak ruang kosong, font sans-serif modern, warna netral dengan 1 warna aksen).">Pakai di brief</button><button type="button" class="btn garis ringkas" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Berikan referensi palet warna hex, gaya font, dan contoh tata letak desain Minimalis &amp; Bersih yang sedang tren.">Riset gaya ini</button></div>
+              </article>
+              <article>
+                <div class="mini ceria" aria-hidden="true"><b>Es buah segar!</b><small>Beli dua, bayar satu</small></div>
+                <h4>Ceria dan energik</h4>
+                <p class="kecil">Warna cerah dan dinamis. Untuk kuliner, promo, dan Reels.</p>
+                <div class="tumpuk" style="gap:6px"><button type="button" class="btn pekat ringkas" data-aksi="pakai-gaya" data-gaya="Gaya Ceria, Segar &amp; Energik (warna cerah kontras, font tegas mudah dibaca, suasana penuh energi untuk promosi).">Pakai di brief</button><button type="button" class="btn garis ringkas" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Berikan referensi palet warna hex, gaya font, dan contoh tata letak desain Ceria &amp; Energik untuk anak muda / UMKM kuliner.">Riset gaya ini</button></div>
+              </article>
+              <article>
+                <div class="mini elegan" aria-hidden="true"><b>Undangan malam gala</b><small>Busana formal</small></div>
+                <h4>Elegan dan eksklusif</h4>
+                <p class="kecil">Gelap atau krem dengan aksen emas. Untuk fesyen dan undangan.</p>
+                <div class="tumpuk" style="gap:6px"><button type="button" class="btn pekat ringkas" data-aksi="pakai-gaya" data-gaya="Gaya Elegan &amp; Eksklusif (warna gelap atau krem lembut dengan aksen emas, tipografi berkelas).">Pakai di brief</button><button type="button" class="btn garis ringkas" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Berikan referensi palet warna hex, jenis font serif/modern, dan tips membuat desain bertema Elegan &amp; Eksklusif.">Riset gaya ini</button></div>
+              </article>
+              <article>
+                <div class="mini resmi" aria-hidden="true"><b>Seminar ekonomi digital</b><small>Pukul 09.00, Ruang Sidang</small></div>
+                <h4>Korporat dan tepercaya</h4>
+                <p class="kecil">Grid rapi, informasi berurutan. Untuk seminar dan profil lembaga.</p>
+                <div class="tumpuk" style="gap:6px"><button type="button" class="btn pekat ringkas" data-aksi="pakai-gaya" data-gaya="Gaya Korporat &amp; Terpercaya (tata letak grid rapi, warna biru navy atau hijau profesional, teks sangat informatif).">Pakai di brief</button><button type="button" class="btn garis ringkas" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Berikan panduan tata letak, palet warna navy/korporat, dan tipografi profesional untuk poster seminar atau profil lembaga.">Riset gaya ini</button></div>
+              </article>
+            </div>
+          </div>
+          <button type="button" class="btn garis" style="justify-self:start" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Bantu saya memilih kombinasi palet warna (beserta kode hex) dan gaya desain yang tepat untuk jenis usaha atau acara saya.">Cari kombinasi warna dengan AI</button>
+          <div class="bab-kaki"><button type="button" class="btn garis" data-aksi="bab" data-bab="2">Bab 2</button><button type="button" class="btn" data-aksi="bab" data-bab="4">Lanjut ke bab 4</button></div>
+        </article>
+
+        <!-- Bab 4 -->
+        <article class="bab" data-isi-bab="4">
+          <div class="bab-kepala">
+            <h2 tabindex="-1">Minta file yang tepat</h2>
+            <p>Satu desain bisa disimpan dalam beberapa format. Pilih sesuai tempat file itu akan dipakai.</p>
+          </div>
+          <table class="lipat petak">
+            <thead><tr><th>Format</th><th>Sifatnya</th><th>Cocok untuk</th></tr></thead>
+            <tbody>
+              <tr><td><div class="nama-berkas">JPG</div></td><td data-l="Sifatnya">Ringan, latar belakang selalu padat.</td><td data-l="Cocok untuk">WhatsApp, feed Instagram, foto produk.</td></tr>
+              <tr><td><div class="nama-berkas">PNG</div></td><td data-l="Sifatnya">Jernih dan bisa tanpa latar belakang (transparan).</td><td data-l="Cocok untuk">Logo dan stiker yang ditempel di atas foto atau kemasan.</td></tr>
+              <tr><td><div class="nama-berkas">PDF siap cetak</div></td><td data-l="Sifatnya">Mengunci tata letak, ukuran, huruf, dan warna CMYK.</td><td data-l="Cocok untuk">Percetakan: brosur, poster A3 atau A4, spanduk.</td></tr>
+              <tr><td><div class="nama-berkas">SVG, AI, CDR</div></td><td data-l="Sifatnya">File master vektor, tidak pecah walau diperbesar.</td><td data-l="Cocok untuk">Papan nama, neon box, sablon, atau diedit ulang desainer lain.</td></tr>
+              <tr><td><div class="nama-berkas">MP4 Full HD</div></td><td data-l="Sifatnya">Video jernih dengan ukuran efisien, bisa diputar di semua perangkat.</td><td data-l="Cocok untuk">Reels, TikTok, Shorts, dan iklan di WhatsApp.</td></tr>
+            </tbody>
+          </table>
+          <button type="button" class="btn garis" style="justify-self:start" data-aksi="tanya-ai" data-mode="browsing" data-prompt="Jelaskan dengan bahasa awam perbedaan file gambar JPG, PNG transparan, PDF cetak, file master vektor SVG/AI/CDR, dan MP4 agar saya tidak salah pilih saat pesan desain.">Tanya AI soal format file</button>
+          <div class="bab-kaki"><button type="button" class="btn garis" data-aksi="bab" data-bab="3">Bab 3</button><button type="button" class="btn" data-aksi="bab" data-bab="5">Lanjut ke bab 5</button></div>
+        </article>
+
+        <!-- Bab 5 -->
+        <article class="bab" data-isi-bab="5">
+          <div class="bab-kepala">
+            <h2 tabindex="-1">Brief yang jelas menghemat waktu Anda</h2>
+            <p>Brief adalah catatan kebutuhan yang dibaca desainer sebelum bekerja. Isinya tiga hal.</p>
+          </div>
+          <div class="tiga">
+            <div><h3>Tujuan dan sasaran</h3><p>Untuk apa desain dibuat, dan siapa yang akan melihatnya.</p></div>
+            <div><h3>Teks wajib tampil</h3><p>Judul, tanggal, lokasi, harga, akun Instagram, atau nomor WhatsApp, ditulis persis.</p></div>
+            <div><h3>Gaya, ukuran, referensi</h3><p>Gaya warna, ukuran akhir (A4, 1:1, atau 9:16 30 detik), dan satu contoh yang Anda suka.</p></div>
+          </div>
+          <div class="banding">
+            <article class="buruk">
+              <h3>Kurang jelas</h3>
+              <blockquote>“Tolong buatkan poster jualan kopi saya yang keren dan kekinian ya mas, warnanya bebas yang penting bagus.”</blockquote>
+              <p>Desainer tidak tahu nama toko, isi promo, harga, ukuran, maupun warna yang Anda suka.</p>
+            </article>
+            <article class="baik">
+              <h3>Siap dikerjakan</h3>
+              <blockquote>“Poster Instagram Story (9:16, RGB) promo grand opening Kopi Senja untuk mahasiswa. Teks wajib: Diskon 30% Es Kopi Susu, 25–27 Des 2026, Jl. Merpati No. 8. Gaya minimalis hangat, cokelat kopi dan krem, font sans-serif bersih.”</blockquote>
+              <p>Desainer langsung paham sejak draf pertama.</p>
+            </article>
+          </div>
+          <div class="baris">
+            <button type="button" class="btn" data-aksi="buka" data-view="pesan">Tulis brief sekarang</button>
+            <button type="button" class="btn garis" data-aksi="mode-ai" data-mode="brief_builder">Susun brief dengan AI</button>
+          </div>
+          <div class="bab-kaki"><button type="button" class="btn garis" data-aksi="bab" data-bab="4">Bab 4</button><button type="button" class="btn garis" data-aksi="buka" data-view="katalog">Lihat katalog</button></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KATALOG -->
+<section class="view" id="view-katalog">
+  <div class="judul-pita">
+    <div class="wadah">
+      <h1 tabindex="-1">Katalog dan harga</h1>
+      <p>Semua paket dikerjakan sekali jadi sesuai brief, tanpa revisi konsep, dan sudah termasuk 1x garansi koreksi salah ketik.</p>
+      <form class="cari kaca" id="form-cari" role="search">
+        <label class="sr" for="input-cari">Cari paket</label>
+        <input class="kolom" type="search" id="input-cari" placeholder="Cari poster, logo, atau video">
+        <button type="submit" class="btn pekat">Cari</button>
+      </form>
+    </div>
+  </div>
+  <div class="wadah" style="padding-block:24px clamp(24px,4vw,48px)">
+    <div class="antara">
+      <div class="pilihan" id="saring-kategori" role="group" aria-label="Saring kategori"></div>
+      <button type="button" class="tautan" id="btn-muat-katalog">Muat ulang katalog</button>
+    </div>
+    <div id="daftar-katalog" aria-live="polite"><div class="rangka" role="status" aria-label="Memuat katalog"><i></i><i></i><i></i></div></div>
+  </div>
+  <div class="khusus" style="padding-bottom:clamp(40px,6vw,88px)">
+    <div class="wadah"><div class="petak sian">
+      <div>
+        <h2>Tidak ada paket yang pas?</h2>
+        <p>Tulis kebutuhan Anda, sebutkan perkiraan anggaran dan tenggat, lalu terima penawaran resmi dari desainer sebelum membayar. Desain dan video bisa digabung dalam satu permintaan.</p>
+        <button type="button" class="btn" data-aksi="request-khusus">Ajukan request khusus</button>
+      </div>
+      <ol class="langkah">
+        <li>Anda mengisi kebutuhan, tautan, atau foto referensi</li>
+        <li>Desainer meninjau dan menetapkan harga serta jatah revisi</li>
+        <li>Anda membayar dan mengunggah bukti</li>
+        <li>Pratinjau dan revisi sampai selesai</li>
+      </ol>
+    </div></div>
+  </div>
+</section>
+
+<!-- PESAN -->
+<section class="view" id="view-pesan">
+  <div id="langkah-brief">
+    <div class="judul-pita">
+      <div class="wadah">
+        <h1 tabindex="-1">Tulis brief Anda</h1>
+        <p>Isian disimpan sementara di perangkat ini, jadi aman kalau Anda berpindah halaman.</p>
+        <div class="saklar kaca luncur" role="group" aria-label="Cara memesan">
+          <button type="button" data-aksi="mode-pesan" data-mode="Paket Standar" aria-pressed="true">Paket katalog</button>
+          <button type="button" data-aksi="mode-pesan" data-mode="Request Khusus" aria-pressed="false">Request khusus</button>
+        </div>
+      </div>
+    </div>
+    <div class="wadah pesan-grid">
+      <div>
+        <form class="form" id="form-paket" novalidate>
+          <fieldset>
+            <legend class="kolom-label">Jenis layanan</legend>
+            <div class="jenis" id="pilih-jenis"><span class="redup">Memuat layanan</span></div>
+          </fieldset>
+          <fieldset id="kotak-paket" hidden>
+            <legend class="kolom-label">Paket</legend>
+            <div class="opsi" id="pilih-paket"></div>
+            <p class="galat" id="galat-paket" hidden></p>
+          </fieldset>
+          <div>
+            <label class="kolom-label" for="input-deskripsi">Kebutuhan Anda</label>
+            <textarea class="kolom" id="input-deskripsi" data-draf data-hitung maxlength="2000" rows="6" placeholder="Tujuan, teks yang wajib ada, warna, dan suasana. Untuk video, sebutkan juga gaya musiknya."></textarea>
+            <div class="baris"><button type="button" class="tautan kecil" data-aksi="mode-ai" data-mode="brief_builder">Susun dengan AI</button><button type="button" class="tautan kecil" data-aksi="buka-bab" data-bab="5">Lihat contoh brief</button></div>
+          </div>
+          <div class="dua">
+            <div><label class="kolom-label" for="input-ukuran">Ukuran atau durasi <small>(opsional)</small></label><input class="kolom" id="input-ukuran" maxlength="120" data-draf placeholder="A4, atau 9:16 30 detik"></div>
+            <div><label class="kolom-label" for="input-tautan">Tautan referensi <small>(opsional)</small></label><input class="kolom" type="url" inputmode="url" id="input-tautan" maxlength="500" data-draf placeholder="https://drive.google.com/..."></div>
+          </div>
+          <div>
+            <span class="kolom-label">Gambar referensi <small>(opsional)</small></span>
+            <div data-unggah="referensi" data-teks="Pilih gambar referensi atau sketsa" data-alt="Pratinjau referensi"></div>
+          </div>
+          <div class="dua">
+            <div><label class="kolom-label" for="input-nama">Nama lengkap</label><input class="kolom" id="input-nama" maxlength="100" autocomplete="name" placeholder="Siti Rahmawati"></div>
+            <div><label class="kolom-label" for="input-wa">Nomor WhatsApp</label><input class="kolom" type="tel" inputmode="tel" id="input-wa" maxlength="30" autocomplete="tel" placeholder="Diawali 08 atau 62"></div>
+          </div>
+          <div>
+            <label class="centang"><input type="checkbox" id="input-setuju"><span><strong>Brief ini sudah final.</strong> Saya sudah memeriksa teks, ukuran, dan referensi. Saya paham paket katalog dikerjakan sekali jadi tanpa revisi konsep atau selera, dengan 1x garansi koreksi bila ada salah ketik atau hasil melenceng dari brief.</span></label>
+          </div>
+          <button type="submit" class="btn penuh" id="btn-kirim-paket">Buat pesanan</button>
+        </form>
+
+        <form class="form" id="form-khusus" novalidate hidden>
+          <ol class="tahap" aria-label="Tahap pengisian">
+            <li data-tahap="1">Jenis dan tujuan</li><li data-tahap="2">Brief visual</li><li data-tahap="3">Referensi dan biaya</li><li data-tahap="4">Kontak dan kirim</li>
+          </ol>
+
+          <div class="panel" data-panel="1">
+            <div>
+              <label class="kolom-label" for="rk-jenis">Apa yang Anda butuhkan?</label>
+              <div class="isi-cepat">
+                <button type="button" data-aksi="isi" data-ke="rk-jenis" data-nilai="Paket Poster &#43; Video Reels Promosi">Poster + video Reels</button>
+                <button type="button" data-aksi="isi" data-ke="rk-jenis" data-nilai="Desain Logo &#43; Kemasan Produk">Logo + kemasan</button>
+                <button type="button" data-aksi="isi" data-ke="rk-jenis" data-nilai="Paket Konten Media Sosial Kustom">Konten media sosial</button>
+                <button type="button" data-aksi="isi" data-ke="rk-jenis" data-nilai="Video Profil / Iklan Usaha">Video profil usaha</button>
+                <button type="button" data-aksi="isi" data-ke="rk-jenis" data-nilai="Ilustrasi &amp; Infografis Kustom">Ilustrasi dan infografis</button>
+              </div>
+              <input class="kolom" id="rk-jenis" maxlength="80" data-draf placeholder="Pilih di atas atau ketik sendiri">
+            </div>
+            <div><label class="kolom-label" for="rk-tujuan">Untuk apa dibuat?</label><input class="kolom" id="rk-tujuan" maxlength="200" data-draf placeholder="Promosi pembukaan kedai kopi, seminar kampus"></div>
+            <div><label class="kolom-label" for="rk-audiens">Siapa yang akan melihatnya? <small>(opsional)</small></label><input class="kolom" id="rk-audiens" maxlength="150" data-draf placeholder="Mahasiswa, usia 18 sampai 25 tahun"></div>
+            <div class="panel-kaki"><button type="button" class="btn" data-aksi="tahap-lanjut" data-ke="2">Lanjut ke brief visual</button></div>
+          </div>
+
+          <div class="panel" data-panel="2">
+            <div>
+              <label class="kolom-label" for="rk-gaya">Gaya visual <small>(opsional)</small></label>
+              <div class="isi-cepat">
+                <button type="button" data-aksi="isi" data-ke="rk-gaya" data-nilai="Minimalis &amp; Bersih">Minimalis</button>
+                <button type="button" data-aksi="isi" data-ke="rk-gaya" data-nilai="Ceria, Segar &amp; Energik">Ceria</button>
+                <button type="button" data-aksi="isi" data-ke="rk-gaya" data-nilai="Elegan &amp; Eksklusif">Elegan</button>
+                <button type="button" data-aksi="isi" data-ke="rk-gaya" data-nilai="Korporat &amp; Resmi">Resmi</button>
+              </div>
+              <input class="kolom" id="rk-gaya" maxlength="150" data-draf placeholder="Minimalis modern, santai tapi rapi">
+            </div>
+            <div>
+              <label class="kolom-label" for="rk-ukuran">Ukuran atau durasi <small>(opsional)</small></label>
+              <div class="isi-cepat">
+                <button type="button" data-aksi="isi" data-ke="rk-ukuran" data-nilai="Poster Cetak A4/A3 (300 DPI)">Cetak A4 / A3</button>
+                <button type="button" data-aksi="isi" data-ke="rk-ukuran" data-nilai="Feed Instagram 1:1 / 4:5">Feed Instagram</button>
+                <button type="button" data-aksi="isi" data-ke="rk-ukuran" data-nilai="Story / Reels / TikTok 9:16 (30 detik)">Reels 9:16</button>
+                <button type="button" data-aksi="isi" data-ke="rk-ukuran" data-nilai="Video Horizontal YouTube 16:9 (60 detik)">YouTube 16:9</button>
+              </div>
+              <input class="kolom" id="rk-ukuran" maxlength="120" data-draf placeholder="A3 cetak dan video 9:16 30 detik">
+            </div>
+            <div><label class="kolom-label" for="rk-warna">Warna dominan <small>(opsional)</small></label><input class="kolom" id="rk-warna" maxlength="120" data-draf placeholder="Biru navy dan putih"></div>
+            <div>
+              <label class="kolom-label" for="rk-teks">Teks yang wajib tampil</label>
+              <textarea class="kolom" id="rk-teks" maxlength="1000" data-draf placeholder="Judul, tanggal, harga, alamat, akun Instagram, atau nomor WhatsApp. Tulis persis."></textarea>
+              <button type="button" class="tautan kecil" data-aksi="mode-ai" data-mode="brief_builder">Susun dengan AI</button>
+            </div>
+            <div><label class="kolom-label" for="rk-catatan">Catatan lain <small>(opsional)</small></label><textarea class="kolom" id="rk-catatan" maxlength="500" data-draf style="min-height:88px" placeholder="Musik ceria, hindari warna merah, sisakan tempat logo di kanan atas"></textarea></div>
+            <div class="panel-kaki"><button type="button" class="btn garis" data-aksi="tahap" data-ke="1">Kembali</button><button type="button" class="btn" data-aksi="tahap-lanjut" data-ke="3">Lanjut ke referensi</button></div>
+          </div>
+
+          <div class="panel" data-panel="3">
+            <div class="dua">
+              <div><label class="kolom-label" for="rk-tenggat">Tenggat <small>(opsional)</small></label><input class="kolom" id="rk-tenggat" maxlength="60" data-draf placeholder="4 hari lagi, atau 30 Des"></div>
+              <div><label class="kolom-label" for="rk-anggaran">Perkiraan anggaran <small>(opsional)</small></label><input class="kolom" id="rk-anggaran" maxlength="60" data-draf placeholder="Rp 250.000 – Rp 350.000"></div>
+            </div>
+            <div>
+              <label class="kolom-label" for="rk-revisi">Kuota revisi yang Anda usulkan</label>
+              <select class="kolom" id="rk-revisi" data-draf>
+                <option value="1-2x Revisi Ringan (Rekomendasi)">1–2x revisi ringan (disarankan)</option>
+                <option value="3-5x Revisi Mendalam">3–5x revisi mendalam, untuk branding atau video kompleks</option>
+                <option value="Tanpa Revisi (1x Jadi Lebih Hemat)">Tanpa revisi konsep, lebih hemat</option>
+              </select>
+              <p class="petunjuk">Desainer memakai usulan ini saat menetapkan harga resmi.</p>
+            </div>
+            <div><label class="kolom-label" for="rk-tautan">Tautan referensi atau bahan video <small>(opsional)</small></label><input class="kolom" type="url" inputmode="url" id="rk-tautan" maxlength="500" data-draf placeholder="https://drive.google.com/..."></div>
+            <div>
+              <span class="kolom-label">Gambar referensi <small>(opsional)</small></span>
+              <div data-unggah="rkReferensi" data-teks="Pilih gambar referensi atau sketsa" data-alt="Pratinjau referensi request khusus"></div>
+            </div>
+            <div class="panel-kaki"><button type="button" class="btn garis" data-aksi="tahap" data-ke="2">Kembali</button><button type="button" class="btn" data-aksi="tahap-lanjut" data-ke="4">Lanjut ke kontak</button></div>
+          </div>
+
+          <div class="panel" data-panel="4">
+            <div class="dua">
+              <div><label class="kolom-label" for="rk-nama">Nama lengkap</label><input class="kolom" id="rk-nama" maxlength="100" autocomplete="name" placeholder="Siti Rahmawati"></div>
+              <div><label class="kolom-label" for="rk-wa">Nomor WhatsApp</label><input class="kolom" type="tel" inputmode="tel" id="rk-wa" maxlength="30" autocomplete="tel" placeholder="Diawali 08 atau 62"></div>
+            </div>
+            <div><h3>Periksa sebelum mengirim</h3><dl class="rinci" id="rk-tinjauan" style="margin-top:8px"></dl></div>
+            <div class="panel-kaki"><button type="button" class="btn garis" data-aksi="tahap" data-ke="3">Kembali</button><button type="submit" class="btn" id="btn-kirim-khusus">Kirim request khusus</button></div>
+          </div>
+        </form>
+      </div>
+      <aside class="nota" id="nota" aria-live="polite" aria-label="Ringkasan pesanan"></aside>
+    </div>
+  </div>
+
+  <div id="langkah-bayar" hidden>
+    <div class="judul-pita">
+      <div class="wadah antara">
+        <div>
+          <h1 tabindex="-1" id="bayar-judul">Pembayaran</h1>
+          <p id="bayar-sub"></p>
+        </div>
+      </div>
+    </div>
+    <div class="wadah pesan-grid">
+      <div class="form">
+        <div class="antara">
+          <div><div class="redup">Kode pesanan</div><div class="kode" id="bayar-kode">-</div></div>
+          <button type="button" class="btn garis" id="btn-salin-kode">Salin kode</button>
+        </div>
+        <div class="kabar awas" id="bayar-catatan" hidden><strong>Pesan dari desainer</strong><p id="bayar-catatan-teks" style="white-space:pre-line"></p></div>
+        <div class="kabar" id="bayar-tunggu" hidden><strong>Menunggu penawaran desainer</strong><p>Permintaan Anda sudah tercatat. Setelah desainer menetapkan harga, Anda bisa menyetujuinya atau meminta penyesuaian dari halaman Lacak.</p></div>
+        <div class="kabar baik" id="bayar-periksa" hidden><strong>Bukti bayar sudah terkirim</strong><p>Desainer akan memeriksanya sebelum mulai mengerjakan. Pantau perubahannya di halaman Lacak.</p></div>
+        <div id="bayar-transfer" class="form">
+          <div class="rekening">
+            <div>Transfer ke <span id="bayar-bank">-</span></div>
+            <div class="antara"><span class="nomor" id="bayar-nomor">-</span><button type="button" class="btn ringkas" id="btn-salin-rek">Salin nomor</button></div>
+            <div>atas nama <strong id="bayar-nama">-</strong></div>
+          </div>
+          <form class="form" id="form-bukti" style="gap:14px">
+            <div><span class="kolom-label">Bukti transfer</span><div data-unggah="bukti" data-teks="Pilih foto bukti transfer" data-alt="Pratinjau bukti transfer"></div></div>
+            <button type="submit" class="btn penuh" id="btn-kirim-bukti">Kirim bukti pembayaran</button>
+          </form>
+        </div>
+        <div class="baris">
+          <button type="button" class="btn garis" id="btn-ke-lacak">Lacak pesanan ini</button>
+          <button type="button" class="btn garis" id="btn-wa-bayar">Kabari desainer lewat WhatsApp</button>
+          <button type="button" class="tautan" id="btn-pesan-lagi">Buat pesanan lain</button>
+        </div>
+      </div>
+      <aside class="nota" id="nota-bayar" aria-label="Rincian pesanan"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- LACAK -->
+<section class="view" id="view-lacak">
+  <div class="judul-pita">
+    <div class="wadah">
+      <h1 tabindex="-1">Lacak pesanan</h1>
+      <p>Lihat progres, buka pratinjau, dan ajukan revisi atau klaim garansi.</p>
+      <form class="cari kaca" id="form-lacak">
+        <label class="sr" for="input-kode">Kode pesanan</label>
+        <input class="kolom" id="input-kode" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CD-202612-001" required>
+        <button type="submit" class="btn pekat" id="btn-lacak">Lacak</button>
+      </form>
+      <div class="baris" id="kode-terakhir" style="margin-top:14px" hidden></div>
+    </div>
+  </div>
+  <div class="wadah" id="hasil-lacak" aria-live="polite">
+    <div class="kosong">Masukkan kode pesanan yang Anda terima setelah memesan.</div>
+  </div>
+</section>
+
+<!-- RISET AI -->
+<section class="view" id="view-ai">
+  <div class="judul-pita">
+    <div class="wadah">
+      <div class="obrolan" style="gap:0">
+        <h1 tabindex="-1">Riset AI</h1>
+        <p id="ai-status">Memeriksa sambungan AI</p>
+        <div class="pilihan" role="tablist" aria-label="Mode AI" style="margin-top:20px">
+          <button type="button" class="pil" role="tab" data-aksi="pilih-mode-ai" data-mode="browsing" aria-selected="true">Riset desain</button>
+          <button type="button" class="pil" role="tab" data-aksi="pilih-mode-ai" data-mode="brief_builder" aria-selected="false">Susun brief</button>
+          <button type="button" class="pil" role="tab" data-aksi="pilih-mode-ai" data-mode="konsultasi" aria-selected="false">Rekomendasi paket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wadah" style="padding-top:28px">
+    <div class="obrolan">
+      <div class="kabar awas" id="ai-belum" hidden><strong>AI belum aktif</strong><p>Pengelola perlu memasang API key Google Gemini atau Groq.</p><div><button type="button" class="btn garis ringkas" data-aksi="atur-ai">Buka pengaturan AI</button></div></div>
+      <div class="antara"><p id="ai-mode-teks"></p><button type="button" class="tautan" id="btn-reset-ai" hidden>Mulai percakapan baru</button></div>
+      <div class="pesan-ai" id="pesan-ai" aria-live="polite"></div>
+      <form class="tulis kaca" id="form-ai">
+        <label class="sr" for="input-ai">Pertanyaan untuk AI</label>
+        <textarea class="kolom" id="input-ai" maxlength="1200" rows="1" placeholder="Tulis pertanyaan"></textarea>
+        <button type="submit" class="btn" id="btn-kirim-ai">Kirim</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- DESAINER -->
+<section class="view" id="view-desainer">
+  <div id="desainer-kunci" class="wadah pita">
+    <form class="kunci" id="form-pin">
+      <div><h1 tabindex="-1" style="font-size:2.2rem">Panel desainer</h1><p style="margin-top:10px">Khusus pengelola: atur pesanan, harga request khusus, katalog, dan pratinjau hasil.</p></div>
+      <div>
+        <label class="kolom-label" for="input-pin">PIN desainer</label>
+        <div class="sandi"><input class="kolom" type="password" id="input-pin" autocomplete="current-password" required><button type="button" data-aksi="intip" data-ke="input-pin" aria-label="Tampilkan atau sembunyikan PIN"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div>
+        <p class="petunjuk" id="petunjuk-pin" hidden></p>
+      </div>
+      <button type="submit" class="btn penuh" id="btn-pin">Masuk</button>
+    </form>
+  </div>
+
+  <div id="desainer-kerja" hidden>
+    <div class="judul-pita">
+      <div class="wadah">
+        <div class="antara"><h1 tabindex="-1">Panel desainer</h1><button type="button" class="btn garis ringkas" id="btn-keluar">Keluar</button></div>
+        <div class="pilihan" role="tablist" aria-label="Bagian panel" style="margin-top:18px">
+          <button type="button" class="pil" role="tab" data-aksi="tab-desainer" data-tab="orders" aria-selected="true">Pesanan</button>
+          <button type="button" class="pil" role="tab" data-aksi="tab-desainer" data-tab="catalog" aria-selected="false">Katalog</button>
+          <button type="button" class="pil" role="tab" data-aksi="tab-desainer" data-tab="settings" aria-selected="false">Pengaturan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wadah" style="padding-block:16px 56px">
+      <div data-tab-isi="orders">
+        <div class="angka" id="angka-desainer"></div>
+        <form class="alat" id="form-cari-pesanan">
+          <input class="kolom" type="search" id="cari-pesanan" aria-label="Cari pesanan" placeholder="Kode, nama pelanggan, atau layanan">
+          <select class="kolom" id="saring-status" aria-label="Saring status">
+            <option value="Semua">Semua status</option><option>Menunggu Penawaran</option><option>Menunggu Pembayaran</option><option>Menunggu Pemeriksaan</option><option>Sedang Dikerjakan</option><option>Menunggu Tinjauan</option><option value="Semua Revisi">Revisi dan klaim garansi</option><option>Koreksi Brief Diajukan</option><option>Revisi Diajukan</option><option>Selesai</option>
+          </select>
+          <button type="submit" class="btn">Cari</button>
+          <button type="button" class="btn garis" id="btn-muat-pesanan">Muat ulang</button>
+        </form>
+        <table class="lipat lebih petak">
+          <thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Layanan</th><th>Biaya</th><th>Revisi</th><th>Status</th><th><span class="sr">Aksi</span></th></tr></thead>
+          <tbody id="isi-pesanan"></tbody>
+        </table>
+        <div class="antara" style="margin-top:16px">
+          <span class="redup" id="info-halaman"></span>
+          <div class="baris"><button type="button" class="btn garis ringkas" id="btn-sebelum" disabled>Sebelumnya</button><button type="button" class="btn garis ringkas" id="btn-sesudah" disabled>Berikutnya</button></div>
+        </div>
+      </div>
+
+      <div data-tab-isi="catalog" class="kelola" hidden>
+        <div>
+          <h2 style="font-size:1.5rem">Paket layanan</h2>
+          <table class="lipat" style="margin-top:14px"><thead><tr><th>Paket</th><th>Harga</th><th>Status</th><th><span class="sr">Aksi</span></th></tr></thead><tbody id="isi-katalog"></tbody></table>
+        </div>
+        <form class="form" id="form-katalog" style="gap:16px">
+          <div class="antara"><h2 style="font-size:1.5rem" id="pkg-judul">Tambah paket</h2><button type="button" class="tautan" id="btn-paket-baru">Kosongkan</button></div>
+          <input type="hidden" id="pkg-kode">
+          <div><label class="kolom-label" for="pkg-jenis">Jenis layanan</label><input class="kolom" id="pkg-jenis" maxlength="80" list="daftar-jenis" required><datalist id="daftar-jenis"></datalist></div>
+          <div><label class="kolom-label" for="pkg-nama">Nama paket</label><input class="kolom" id="pkg-nama" maxlength="80" required></div>
+          <div class="dua">
+            <div><label class="kolom-label" for="pkg-harga">Harga (Rp)</label><input class="kolom" type="number" inputmode="numeric" id="pkg-harga" min="0" required></div>
+            <div><label class="kolom-label" for="pkg-hari">Hari kerja</label><input class="kolom" type="number" inputmode="numeric" id="pkg-hari" min="1" value="2" required></div>
+          </div>
+          <div><label class="kolom-label" for="pkg-status">Status</label><select class="kolom" id="pkg-status"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
+          <div><label class="kolom-label" for="pkg-fasilitas">Isi paket</label><textarea class="kolom" id="pkg-fasilitas" maxlength="500" placeholder="Durasi 30 detik;Teks animasi;1x Jadi Sesuai Brief"></textarea><p class="petunjuk">Pisahkan dengan titik koma. Paket katalog selalu tanpa revisi konsep, dengan 1x garansi koreksi.</p></div>
+          <button type="submit" class="btn" id="btn-simpan-paket">Simpan paket</button>
+        </form>
+      </div>
+
+      <form data-tab-isi="settings" class="form petak" id="form-pengaturan" style="gap:44px;max-width:780px" hidden>
+        <div class="form" style="gap:16px">
+          <h2 style="font-size:1.5rem">Pembayaran dan kontak</h2>
+          <div><label class="kolom-label" for="set-bank">Bank atau metode bayar</label><input class="kolom" id="set-bank" maxlength="100" required></div>
+          <div class="dua">
+            <div><label class="kolom-label" for="set-norek">Nomor rekening</label><input class="kolom" id="set-norek" maxlength="60" autocomplete="off" required></div>
+            <div><label class="kolom-label" for="set-namarek">Atas nama</label><input class="kolom" id="set-namarek" maxlength="100" autocomplete="off" required></div>
+          </div>
+          <div><label class="kolom-label" for="set-wa">WhatsApp desainer</label><input class="kolom" type="tel" id="set-wa" maxlength="30" placeholder="Diawali 62" required></div>
+        </div>
+        <div class="form" style="gap:16px">
+          <div><h2 style="font-size:1.5rem">Ganti PIN</h2><p class="redup" style="margin-top:6px">Kosongkan bila tidak ingin mengganti.</p></div>
+          <div class="dua">
+            <div><label class="kolom-label" for="set-pin-baru">PIN baru</label><div class="sandi"><input class="kolom" type="password" id="set-pin-baru" maxlength="20" autocomplete="new-password" placeholder="Minimal 4 karakter"><button type="button" data-aksi="intip" data-ke="set-pin-baru" aria-label="Tampilkan atau sembunyikan PIN baru"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div></div>
+            <div><label class="kolom-label" for="set-pin-ulang">Ulangi PIN baru</label><div class="sandi"><input class="kolom" type="password" id="set-pin-ulang" maxlength="20" autocomplete="new-password"><button type="button" data-aksi="intip" data-ke="set-pin-ulang" aria-label="Tampilkan atau sembunyikan ulangan PIN"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div></div>
+          </div>
+        </div>
+        <div class="form" style="gap:16px">
+          <div class="antara"><h2 style="font-size:1.5rem">Sambungan AI</h2><span class="status" id="set-ai-status">Belum terhubung</span></div>
+          <p id="ai-hosting" hidden>AI memakai <strong>GOOGLE_API_KEY</strong> yang tersimpan di Vercel. Untuk menggantinya, buka Environment Variables di proyek Vercel, lalu deploy ulang.</p>
+          <div id="ai-kunci" style="display:contents">
+          <div><label class="kolom-label" for="set-penyedia">Penyedia utama</label><select class="kolom" id="set-penyedia"><option value="gemini">Google Gemini 2.5 Flash, bisa mencari di web</option><option value="groq">Groq, Llama 3.3 70B</option></select></div>
+          <div>
+            <label class="kolom-label" for="set-gemini">API key Gemini <small id="ket-gemini"></small></label>
+            <div class="sandi"><input class="kolom" type="password" id="set-gemini" autocomplete="off" placeholder="Dari aistudio.google.com"><button type="button" data-aksi="intip" data-ke="set-gemini" aria-label="Tampilkan atau sembunyikan API key Gemini"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div>
+            <label class="baris kecil" style="min-height:44px"><input type="checkbox" id="hapus-gemini" style="width:20px;height:20px"> Hapus key Gemini yang tersimpan</label>
+          </div>
+          <div>
+            <label class="kolom-label" for="set-groq">API key Groq <small id="ket-groq"></small></label>
+            <div class="sandi"><input class="kolom" type="password" id="set-groq" autocomplete="off" placeholder="Dari console.groq.com"><button type="button" data-aksi="intip" data-ke="set-groq" aria-label="Tampilkan atau sembunyikan API key Groq"><svg class="ikon" aria-hidden="true"><use href="#i-mata"/></svg></button></div>
+            <label class="baris kecil" style="min-height:44px"><input type="checkbox" id="hapus-groq" style="width:20px;height:20px"> Hapus key Groq yang tersimpan</label>
+          </div>
+          <p class="petunjuk">API key disimpan di Script Properties dan tidak pernah dikirim ke peramban pelanggan.</p>
+          </div>
+          <div class="baris"><button type="button" class="btn garis" id="btn-tes-ai">Tes sambungan AI</button><span id="hasil-tes-ai" role="status"></span></div>
+        </div>
+        <button type="submit" class="btn" id="btn-simpan-pengaturan" style="justify-self:start">Simpan pengaturan</button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="kaki">
+  <div class="wadah">
+    <div>
+      <div class="merek"><svg viewBox="0 0 36 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#00a9e0"/><circle class="lingkar" cx="24" cy="12" r="12" fill="#ff2f8b"/></svg><span>ClearDesign</span></div>
+      <p>Jasa desain dan editing video dengan harga terbuka, brief yang rapi, dan revisi yang bisa dipantau.</p>
+    </div>
+    <nav aria-label="Menu kaki halaman">
+      <button type="button" data-aksi="buka" data-view="katalog">Katalog</button>
+      <button type="button" data-aksi="request-khusus">Request khusus</button>
+      <button type="button" data-aksi="buka-bab" data-bab="1">Panduan pemula</button>
+      <button type="button" data-aksi="buka" data-view="lacak">Lacak pesanan</button>
+    </nav>
+  </div>
+</footer>
+
+<nav class="tab kaca luncur" aria-label="Menu bawah">
+  <button type="button" data-aksi="buka" data-view="beranda"><svg class="ikon" aria-hidden="true"><use href="#i-rumah"/></svg>Beranda</button>
+  <button type="button" data-aksi="buka" data-view="katalog"><svg class="ikon" aria-hidden="true"><use href="#i-katalog"/></svg>Katalog</button>
+  <button type="button" data-aksi="buka" data-view="pesan"><svg class="ikon" aria-hidden="true"><use href="#i-pesan"/></svg>Pesan</button>
+  <button type="button" data-aksi="buka" data-view="lacak"><svg class="ikon" aria-hidden="true"><use href="#i-lacak"/></svg>Lacak</button>
+  <button type="button" data-aksi="buka" data-view="ai"><svg class="ikon" aria-hidden="true"><use href="#i-ai"/></svg>Riset AI</button>
+</nav>
+
+<dialog class="lebar" id="dlg" aria-labelledby="dlg-judul">
+  <div class="dialog-kepala"><h2 id="dlg-judul" style="font-size:1.35rem"></h2><button type="button" class="bulat" data-aksi="tutup" aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button></div>
+  <div class="dialog-isi" id="dlg-isi"></div>
+</dialog>
+<dialog id="tanya" aria-labelledby="tanya-judul">
+  <div class="dialog-isi">
+    <h2 id="tanya-judul" style="font-size:1.35rem"></h2><p id="tanya-teks"></p>
+    <div class="baris" style="justify-content:flex-end"><button type="button" class="btn garis" data-aksi="tutup">Batal</button><button type="button" class="btn" id="tanya-ya"></button></div>
+  </div>
+</dialog>
+<dialog class="lebar" id="zum" aria-labelledby="zum-judul">
+  <div class="dialog-kepala"><h2 id="zum-judul" style="font-size:1.2rem"></h2><button type="button" class="bulat" data-aksi="tutup" aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button></div>
+  <div class="dialog-isi"><img id="zum-gambar" alt=""></div>
+</dialog>
+<div class="roti" id="roti" role="status" aria-live="polite"></div>
+</body>
+</html>
