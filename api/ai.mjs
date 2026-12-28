@@ -20,7 +20,7 @@ const CEPAT = 'gemini-3.5-flash-lite';
 const PINTAR = 'gemini-3.8-flash';
 const JEDA_CADANGAN = 3500;
 const model = () => String(process.env.GEMINI_MODEL || CEPAT).trim();
-const cadangan = () => (model() === CEPAT ? PINTAR : CEPAT);
+const lawan = (nama) => (nama === CEPAT ? PINTAR : CEPAT);
 const bolehCari = () => String(process.env.AI_PENCARIAN_WEB || '').trim().toLowerCase() === 'aktif';
 const rupiah = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
@@ -134,11 +134,11 @@ async function mulaiModel(nama, badan, cari, pemutus) {
   if (!r.ok) throw Object.assign(new Error('Gemini ' + r.status), { kode: r.status, json: await r.json().catch(() => ({})) });
   const aliran = bacaAliran(r.body);
   const pertama = await aliran.next();
-  if (pertama.done) throw Object.assign(new Error('Gemini kosong'), { kode: 204, json: {} });
+  if (pertama.done || !pertama.value.teks) throw Object.assign(new Error('Gemini kosong'), { kode: 204, json: {} });
   return { nama, cari, aliran, pertama: pertama.value, pemutus };
 }
 
-/* Mengubah aliran SSE Gemini menjadi potongan { teks, sumber }. */
+/* Mengubah aliran SSE Gemini menjadi potongan { teks, sumber, alasan }. Alasan berisi sebab berhenti dari Gemini, misalnya STOP. */
 async function* bacaAliran(badan) {
   const baca = badan.pipeThrough(new TextDecoderStream()).getReader();
   let sisa = '';
@@ -153,14 +153,15 @@ async function* bacaAliran(badan) {
       try { calon = (JSON.parse(b.slice(5)).candidates || [])[0] || {}; } catch (e) { continue; }
       const teks = ((calon.content && calon.content.parts) || []).filter((x) => x.text && !x.thought).map((x) => x.text).join('');
       const sumber = ((calon.groundingMetadata && calon.groundingMetadata.groundingChunks) || []).map((g) => g && g.web).filter((w) => w && /^https:\/\//i.test(w.uri || ''));
-      if (teks || sumber.length) yield { teks, sumber };
+      const alasan = calon.finishReason || '';
+      if (teks || sumber.length || alasan) yield { teks, sumber, alasan };
     }
     if (done) return;
   }
 }
 
 /* Memulai model utama. Kalau gagal atau belum bersuara, model cadangan ikut berlomba. */
-function tanyaGemini(badan, cari) {
+function tanyaGemini(badan, cari, utama = model()) {
   return new Promise((selesai, gagal) => {
     const jalan = [];
     const galat = [];
@@ -184,11 +185,11 @@ function tanyaGemini(badan, cari) {
         else if (galat.length === jalan.length) { menang = true; bersih(); gagal(galat[0]); }
       });
     };
-    const lariCadangan = () => { if (!menang && !sudahCadangan) { sudahCadangan = true; lari(cari ? model() : cadangan(), false); } };
+    const lariCadangan = () => { if (!menang && !sudahCadangan) { sudahCadangan = true; lari(cari ? utama : lawan(utama), false); } };
     const jeda = setTimeout(lariCadangan, cari ? 9000 : JEDA_CADANGAN);
     const habis = setTimeout(() => { if (!menang) { menang = true; jalan.forEach((x) => x.abort()); gagal(Object.assign(new Error('lama'), { kode: 408, json: {} })); } }, 25000);
     const bersih = () => { clearTimeout(jeda); clearTimeout(habis); };
-    lari(model(), cari);
+    lari(utama, cari);
   });
 }
 const kunciDitolak = (h) => h.kode === 401 || /api key/i.test(String((h.json && h.json.error && h.json.error.message) || ''));
@@ -196,6 +197,7 @@ const kunciDitolak = (h) => h.kode === 401 || /api key/i.test(String((h.json && 
 /* Meneruskan potongan sambil menjaga supaya aliran yang berhenti di tengah tidak ditunggu selamanya. */
 async function* potongan(h) {
   yield h.pertama;
+  if (h.pertama.alasan) return;
   for (;;) {
     let jeda;
     const batas = new Promise((ok) => { jeda = setTimeout(() => ok({ done: true, terputus: true }), 12000); });
@@ -203,7 +205,15 @@ async function* potongan(h) {
     clearTimeout(jeda);
     if (p.done) { if (p.terputus) h.pemutus.abort(); return; }
     yield p.value;
+    if (p.value.alasan) return;
   }
+}
+
+/* Jawaban dianggap terpotong kalau Gemini tidak berhenti wajar, atau berhenti di tengah kalimat pendek. */
+function terpotong(reply, alasan) {
+  if (alasan !== 'STOP' && alasan !== 'MAX_TOKENS') return true;
+  const t = reply.trim();
+  return t.length < 300 && !/[.!?:;)\]"'*`\u201d\d]$/.test(t);
 }
 
 function jelaskan(hasil) {
@@ -235,11 +245,27 @@ async function jawab(request) {
   }
   const sumber = new Map();
   let reply = '';
-  const catat = (p) => { reply += p.teks; p.sumber.forEach((w) => { if (!sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri }); }); };
+  let alasan = '';
+  const catat = (p) => { reply += p.teks; if (p.alasan) alasan = p.alasan; p.sumber.forEach((w) => { if (!sumber.has(w.uri)) sumber.set(w.uri, { title: teksAman(w.title || w.uri, 120), url: w.uri }); }); };
   const akhir = () => ({ ok: true, mode: 'gemini', model: hasil.nama, aiStatus: statusAi(), sources: [...sumber.values()].slice(0, 6), webSearchUsed: Boolean(hasil.cari) && sumber.size > 0 });
 
+  /* Mengalirkan jawaban. Kalau terpotong, jawaban ditulis ulang satu kali oleh model lain. */
+  const jalankan = async (saatTeks, saatUlang) => {
+    for (let ke = 0; ; ke++) {
+      for await (const p of potongan(hasil)) { catat(p); if (p.teks) saatTeks(p.teks); }
+      if (ke || !terpotong(reply, alasan)) return;
+      console.warn('ai terpotong', hasil.nama, alasan || 'tanpa alasan', reply.length);
+      const baru = await tanyaGemini(badan, false, lawan(hasil.nama)).catch(() => null);
+      if (!baru) return;
+      hasil = baru;
+      reply = '';
+      alasan = '';
+      saatUlang();
+    }
+  };
+
   if (kiriman.alir !== true) {
-    for await (const p of potongan(hasil)) catat(p);
+    await jalankan(() => {}, () => {});
     if (!reply.trim()) return balas({ ok: false, aiStatus: statusAi(), message: 'AI tidak memberi jawaban. Coba tulis pertanyaannya dengan cara lain.' });
     return balas({ ...akhir(), reply: reply.trim() });
   }
@@ -248,8 +274,8 @@ async function jawab(request) {
     async start(k) {
       const tulis = (isi) => k.enqueue(sandi.encode(JSON.stringify(isi) + '\n'));
       try {
-        for await (const p of potongan(hasil)) { catat(p); if (p.teks) tulis({ t: p.teks }); }
-        tulis({ akhir: akhir() });
+        await jalankan((t) => tulis({ t }), () => tulis({ ulang: true }));
+        tulis({ akhir: { ...akhir(), alasan } });
       } catch (e) {
         console.error('ai aliran', e);
         tulis({ akhir: { ...akhir(), terputus: true } });

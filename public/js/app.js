@@ -146,6 +146,7 @@
       const olah = (b) => {
         if (!b.trim()) return;
         const p = JSON.parse(b);
+        if (p.ulang) teks = '';
         if (p.t) { teks += p.t; saatTeks(teks); }
         if (p.akhir) akhir = p.akhir;
       };
