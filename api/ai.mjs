@@ -63,7 +63,7 @@ async function infoPesanan(pesan, ip) {
     const r = await LAYANAN.trackOrder([cocok[0]], ip);
     if (!r.ok) return 'Kode pesanan ' + cocok[0] + ' tidak ditemukan.';
     const o = r.order;
-    return 'Pesanan ' + o.kodePesanan + ': ' + o.tipePesanan + ', layanan ' + o.jenisDesain + ' (' + o.namaPaket + '), status "' + o.statusPesanan + '", harga ' + (o.totalHarga > 0 ? rupiah(o.totalHarga) : 'menunggu penawaran desainer') + ', sisa revisi ' + o.sisaRevisi + ' dari ' + o.jatahRevisiMaks + '.';
+    return 'Pesanan ' + o.kodePesanan + ': ' + o.tipePesanan + ', layanan ' + o.jenisDesain + ' (' + o.namaPaket + '), status "' + (o.statusPesanan === 'Menunggu Penawaran' ? 'Menunggu Konfirmasi Harga' : o.statusPesanan) + '", harga ' + (o.totalHarga > 0 ? rupiah(o.totalHarga) : 'menunggu konfirmasi desainer') + ', sisa revisi ' + o.sisaRevisi + ' dari ' + o.jatahRevisiMaks + '.';
   } catch (e) {
     return 'Data pesanan ' + cocok[0] + ' sedang tidak bisa dibuka. Sarankan pelanggan membuka menu Lacak.';
   }

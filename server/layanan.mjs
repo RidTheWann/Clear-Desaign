@@ -101,7 +101,9 @@ async function ambilPesanan(kode) {
 }
 async function riwayatDari(kode) {
   const baris = await q(`select id, versi, pengirim, komentar, gambar, ${WAKTU('waktu')} as waktu from riwayat where kode_pesanan = $1 order by id`, [kode]);
-  return baris.map((h) => ({ kodeRevisi: 'REV-' + h.id, kodePesanan: kode, versiKe: h.versi, pengirim: h.pengirim, komentar: h.komentar, adaLampiran: Boolean(h.gambar), waktu: h.waktu }));
+  /* Catatan lama masih memakai istilah sebelumnya. */
+  const istilah = (t) => t.replace(/^\[Minta penyesuaian penawaran /, '[Minta penyesuaian harga ');
+  return baris.map((h) => ({ kodeRevisi: 'REV-' + h.id, kodePesanan: kode, versiKe: h.versi, pengirim: h.pengirim, komentar: istilah(h.komentar), adaLampiran: Boolean(h.gambar), waktu: h.waktu }));
 }
 /* Mengubah pesanan dan mencatat riwayat dalam satu perintah. Kalau statusnya sudah berubah oleh orang lain, tidak ada yang ditulis. */
 async function ubahDanCatat(r, set, nilai, catatan) {
@@ -161,7 +163,7 @@ async function createOrder([d = {}], ip) {
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) on conflict (kode) do nothing returning ${KOLOM}`,
     [kode, nama, wa, isi.kode, isi.jenis, isi.nama, isi.harga, isi.revisi, deskripsi, khusus ? 'Request Khusus' : 'Paket Standar', detail, isi.status, referensi]);
     if (baru.length) {
-      return { ok: true, message: khusus ? 'Request khusus berhasil dikirim dengan kode ' + kode + '. Desainer akan meninjau kebutuhan dan memberi penawaran harga.' : 'Pesanan berhasil dibuat dengan kode ' + kode, order: pesananPublik(baru[0]), paymentInfo: await pengaturan() };
+      return { ok: true, message: khusus ? 'Request khusus berhasil dikirim dengan kode ' + kode + '. Desainer akan meninjau kebutuhan Anda dan mengonfirmasi harganya.' : 'Pesanan berhasil dibuat dengan kode ' + kode, order: pesananPublik(baru[0]), paymentInfo: await pengaturan() };
     }
   }
   return gagal('Kode pesanan gagal dibuat. Coba kirim sekali lagi.');
@@ -171,7 +173,7 @@ async function uploadPaymentProof([d = {}]) {
   if (!d.buktiDataUrl) return gagal('Silakan pilih foto bukti transfer terlebih dahulu.');
   const r = await ambilPesanan(d.kodePesanan);
   if (!r) return gagal('Pesanan dengan kode ' + kodeRapi(d.kodePesanan) + ' tidak ditemukan.');
-  if (r.status === 'Menunggu Penawaran') return gagal('Pesanan Request Khusus ini sedang menunggu penawaran harga dari Desainer terlebih dahulu.');
+  if (r.status === 'Menunggu Penawaran') return gagal('Harga Request Khusus ini belum dikonfirmasi desainer. Tunggu dulu sebelum membayar.');
   if (r.status === 'Selesai') return gagal('Pesanan ini sudah selesai.');
   if (r.status !== 'Menunggu Pembayaran' && r.status !== 'Menunggu Pemeriksaan') return gagal('Pembayaran pesanan ini sudah diverifikasi.');
   const id = await simpanGambar(d.buktiDataUrl);
@@ -239,13 +241,13 @@ async function requestQuoteChange([d = {}], ip) {
   const r = await ambilPesanan(d.kodePesanan);
   if (!r) return gagal('Pesanan tidak ditemukan.');
   if (r.tipe !== 'Request Khusus') return gagal('Harga paket katalog sudah tetap. Penyesuaian hanya untuk Request Khusus.');
-  if (r.status !== 'Menunggu Pembayaran' || r.gambar_bukti) return gagal('Penawaran hanya bisa ditinjau ulang sebelum Anda mengirim bukti pembayaran.');
+  if (r.status !== 'Menunggu Pembayaran' || r.gambar_bukti) return gagal('Harga hanya bisa ditinjau ulang sebelum Anda mengirim bukti pembayaran.');
   if (waAkhir.length !== 4 || r.wa.replace(/\D/g, '').slice(-4) !== waAkhir) {
     await catatGagal('wa:' + ip);
     return gagal('Empat angka terakhir WhatsApp tidak cocok dengan nomor pemesan.', { needsVerification: true });
   }
-  await ubahDanCatat(r, "status = 'Menunggu Penawaran'", [], { versi: r.revisi_pakai, pengirim: 'Pelanggan', komentar: '[Minta penyesuaian penawaran ' + rupiah(r.harga) + '] ' + komentar });
-  return hasilUbah(r.kode, 'Permintaan penyesuaian terkirim. Desainer akan meninjau penawarannya lagi.');
+  await ubahDanCatat(r, "status = 'Menunggu Penawaran'", [], { versi: r.revisi_pakai, pengirim: 'Pelanggan', komentar: '[Minta penyesuaian harga ' + rupiah(r.harga) + '] ' + komentar });
+  return hasilUbah(r.kode, 'Permintaan penyesuaian terkirim. Desainer akan meninjau harganya lagi.');
 }
 
 /* ---------- Desainer (dilindungi PIN) ---------- */

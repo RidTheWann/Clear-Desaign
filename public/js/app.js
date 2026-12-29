@@ -724,7 +724,7 @@
       baris('Gaya', isi('rk-gaya') || 'Saran desainer') + baris('Warna', isi('rk-warna') || 'Bebas') +
       baris('Ukuran atau durasi', isi('rk-ukuran') || 'Belum diisi') + baris('Teks wajib', isi('rk-teks') || '-') +
       (isi('rk-catatan') ? baris('Catatan', isi('rk-catatan')) : '') +
-      baris('Tenggat', isi('rk-tenggat') || 'Fleksibel') + baris('Anggaran', isi('rk-anggaran') || 'Menunggu penawaran') +
+      baris('Tenggat', isi('rk-tenggat') || 'Fleksibel') + baris('Anggaran', isi('rk-anggaran') || 'Belum diisi') +
       baris('Usulan revisi', el('rk-revisi').value) + (isi('rk-tautan') ? baris('Tautan', isi('rk-tautan')) : '') +
       baris('Gambar referensi', state.unggahan.rkReferensi ? 'Terlampir' : 'Tidak ada');
   }
@@ -736,7 +736,7 @@
       nota.innerHTML = '<h2 style="font-size:1.45rem">Request khusus</h2><dl class="rinci">' +
         baris('Pengisian', 'Tahap ' + state.tahap + ' dari 4') + baris('Kebutuhan', isi('rk-jenis') || 'Belum diisi') +
         baris('Usulan revisi', el('rk-revisi').value) + baris('Anggaran', isi('rk-anggaran') || 'Belum diisi') +
-        '</dl><div class="total"><span>Biaya</span><strong style="font-size:1.35rem">Menunggu penawaran</strong></div><p class="kecil">Anda baru membayar setelah harga dan jatah revisi disepakati.</p>';
+        '</dl><div class="total"><span>Biaya</span><strong style="font-size:1.35rem">Menunggu konfirmasi</strong></div><p class="kecil">Anda baru membayar setelah harga dan jatah revisi disepakati.</p>';
       return;
     }
     const p = paketTerpilih();
@@ -845,8 +845,8 @@
     el('bayar-nama').textContent = b.namaRekening || 'ClearDesign Studio';
     el('btn-wa-bayar').hidden = !b.waDesainer;
     el('nota-bayar').innerHTML = '<h2 style="font-size:1.45rem">' + esc(order.namaPaket || order.jenisDesain) + '</h2><dl class="rinci">' +
-      baris('Jenis pesanan', order.tipePesanan) + baris('Layanan', order.jenisDesain) + baris('Pemesan', order.namaPelanggan) + baris('Status', order.statusPesanan) +
-      '</dl><div class="total"><span>Total</span><strong' + (order.totalHarga > 0 ? '>' + esc(rupiah(order.totalHarga)) : ' style="font-size:1.35rem">Menunggu penawaran') + '</strong></div>';
+      baris('Jenis pesanan', order.tipePesanan) + baris('Layanan', order.jenisDesain) + baris('Pemesan', order.namaPelanggan) + baris('Status', namaStatus(order.statusPesanan)) +
+      '</dl><div class="total"><span>Total</span><strong' + (order.totalHarga > 0 ? '>' + esc(rupiah(order.totalHarga)) : ' style="font-size:1.35rem">Menunggu konfirmasi') + '</strong></div>';
     kosongkanUnggah('bukti');
     window.scrollTo(0, 0);
     el('bayar-judul').focus({ preventScroll: true });
@@ -919,7 +919,9 @@
     'Revisi Diajukan': [3, 'tinjau', 'Revisi terkirim. Desainer sedang memperbaikinya.'],
     'Selesai': [4, 'selesai', 'Hasil akhir sudah Anda setujui. Terima kasih sudah memesan.']
   };
-  function lencana(status) { return '<span class="status ' + ((STATUS[status] || [0, ''])[1]) + '">' + esc(status) + '</span>'; }
+  /* Nilai status di database tetap, hanya nama yang tampil di halaman yang berbeda. */
+  function namaStatus(status) { return status === 'Menunggu Penawaran' ? 'Menunggu Konfirmasi Harga' : status; }
+  function lencana(status) { return '<span class="status ' + ((STATUS[status] || [0, ''])[1]) + '">' + esc(namaStatus(status)) + '</span>'; }
   function paketTetap(o) { return o.tipePesanan === 'Paket Standar' || o.jatahRevisiMaks <= 0; }
 
   function gambarRiwayat(daftar, kode) {
@@ -986,11 +988,11 @@
     if (o.statusPesanan === 'Menunggu Pembayaran') {
       const khusus = o.tipePesanan === 'Request Khusus';
       const ditolak = Boolean(o.idBuktiBayar);
-      aksi = '<div class="petak kuning"><h3>' + (ditolak ? 'Bukti bayar perlu dikirim ulang' : (khusus ? 'Penawaran untuk Anda' : 'Menunggu pembayaran')) + '</h3><div class="tawaran"><strong>' + esc(rupiah(o.totalHarga)) + '</strong><span>' + (khusus ? (o.jatahRevisiMaks > 0 ? 'termasuk ' + esc(o.jatahRevisiMaks) + 'x revisi konsep' : 'tanpa revisi konsep, 1x garansi koreksi') : esc(o.namaPaket)) + '</span></div>' +
+      aksi = '<div class="petak kuning"><h3>' + (ditolak ? 'Bukti bayar perlu dikirim ulang' : (khusus ? 'Harga untuk Anda' : 'Menunggu pembayaran')) + '</h3><div class="tawaran"><strong>' + esc(rupiah(o.totalHarga)) + '</strong><span>' + (khusus ? (o.jatahRevisiMaks > 0 ? 'termasuk ' + esc(o.jatahRevisiMaks) + 'x revisi konsep' : 'tanpa revisi konsep, 1x garansi koreksi') : esc(o.namaPaket)) + '</span></div>' +
         '<p>' + (info.noRekening ? 'Transfer ke ' + esc(info.bank || 'rekening') + ' ' + esc(info.noRekening) + ' atas nama ' + esc(info.namaRekening || '-') + '.' : 'Nomor rekening belum diisi desainer. Tunggu dulu sebelum mengirim uang.') + '</p>' +
         '<div class="baris" style="margin-top:16px"><button type="button" class="btn pekat" data-aksi="bayar-lacak">' + (ditolak ? 'Kirim bukti baru' : (khusus ? 'Setuju dan bayar' : 'Unggah bukti pembayaran')) + '</button></div></div>';
       if (khusus && !ditolak) {
-        tawar = '<form class="form petak" id="form-tawar" style="gap:16px" novalidate><div><h3>Penawarannya belum pas?</h3><p>Jelaskan yang ingin disesuaikan. Pesanan kembali ditinjau desainer, dan Anda belum perlu membayar.</p></div>' +
+        tawar = '<form class="form petak" id="form-tawar" style="gap:16px" novalidate><div><h3>Harganya belum pas?</h3><p>Jelaskan yang ingin disesuaikan. Pesanan kembali ditinjau desainer, dan Anda belum perlu membayar.</p></div>' +
           '<div><label class="kolom-label" for="tawar-teks">Penyesuaian yang Anda minta</label><textarea class="kolom" id="tawar-teks" maxlength="1000" placeholder="Anggaran saya Rp 300.000, videonya cukup 15 detik"></textarea></div>' +
           '<div' + (bacaWa()[o.kodePesanan] ? ' hidden' : '') + ' id="tawar-wa-kotak"><label class="kolom-label" for="tawar-wa">Empat angka terakhir WhatsApp pemesan</label><input class="kolom" id="tawar-wa" inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(bacaWa()[o.kodePesanan] || '') + '"><p class="petunjuk">Untuk memastikan permintaan ini dari Anda.</p></div>' +
           '<button type="submit" class="btn garis" id="btn-tawar" style="justify-self:start">Minta penyesuaian</button></form>';
@@ -1015,7 +1017,7 @@
 
     let kuota;
     if (o.statusPesanan === 'Menunggu Penawaran') {
-      kuota = '<div><h3>Jatah revisi</h3><p style="margin-top:6px">Ditetapkan desainer bersama harga penawaran.</p></div>';
+      kuota = '<div><h3>Jatah revisi</h3><p style="margin-top:6px">Ditetapkan desainer bersama harganya.</p></div>';
     } else if (tetap) {
       kuota = '<div><h3>Garansi koreksi</h3><p style="margin-top:6px">' + (o.revisiTerpakai < 1 ? 'Tersedia 1x untuk salah ketik atau hasil yang melenceng dari brief.' : 'Sudah dipakai.') + '</p></div>';
     } else {
@@ -1026,14 +1028,14 @@
 
     const banding = petakBanding(data);
     const wa = urlWa(info.waDesainer, 'Halo Desainer ClearDesign, saya ingin menanyakan progres pesanan kode ' + o.kodePesanan + ' atas nama ' + o.namaPelanggan + '.');
-    const langkah = [o.tipePesanan === 'Request Khusus' ? 'Penawaran dan bayar' : 'Pesan dan bayar', 'Bukti diperiksa', 'Dikerjakan', 'Tinjau hasil', 'Selesai'];
+    const langkah = [o.tipePesanan === 'Request Khusus' ? 'Konfirmasi harga dan bayar' : 'Pesan dan bayar', 'Bukti diperiksa', 'Dikerjakan', 'Tinjau hasil', 'Selesai'];
 
     el('hasil-lacak').innerHTML =
       '<div class="petak"><div class="antara" style="align-items:start"><div class="tumpuk" style="gap:12px"><div class="kode">' + esc(o.kodePesanan) + '</div><div>' + lencana(o.statusPesanan) + '</div><p style="max-width:56ch;font-size:1.08rem">' + esc(s[2]) + '</p>' + (o.terakhirDiperbarui ? '<p class="redup kecil">Diperbarui ' + esc(waktu(o.terakhirDiperbarui)) + '</p>' : '') + '</div>' +
       '<div class="baris"><button type="button" class="btn garis ringkas" data-aksi="lacak-ulang">Muat ulang</button>' + (wa ? '<a class="btn garis ringkas" href="' + esc(wa) + '" target="_blank" rel="noopener">Chat desainer</a>' : '') + '</div></div>' +
       '<ol class="alur">' + langkah.map((l, i) => '<li class="' + (o.statusPesanan === 'Selesai' || i < s[0] ? 'lewat' : (i === s[0] ? 'kini' : '')) + '"' + (i === s[0] ? ' aria-current="step"' : '') + '>' + esc(l) + '</li>').join('') + '</ol>' +
       '</div><div class="lacak-grid"><div>' + (s[0] === 0 ? aksi + catatan + tawar + hasil : hasil + aksi + banding) + '</div><div>' + kuota +
-      '<div><h3>Rincian pesanan</h3><dl class="rinci" style="margin-top:8px">' + baris('Paket', o.namaPaket) + baris('Layanan', o.jenisDesain) + baris('Pemesan', o.namaPelanggan) + baris('Biaya', o.totalHarga > 0 ? rupiah(o.totalHarga) : 'Menunggu penawaran') + '</dl></div>' +
+      '<div><h3>Rincian pesanan</h3><dl class="rinci" style="margin-top:8px">' + baris('Paket', o.namaPaket) + baris('Layanan', o.jenisDesain) + baris('Pemesan', o.namaPelanggan) + baris('Biaya', o.totalHarga > 0 ? rupiah(o.totalHarga) : 'Menunggu konfirmasi') + '</dl></div>' +
       '<div><h3>Brief Anda</h3><p style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">' + esc(o.deskripsiKebutuhan) + '</p>' + (o.detailTambahan ? '<p class="redup" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">' + esc(o.detailTambahan) + '</p>' : '') +
       (data.referenceImage ? '<div style="margin-top:14px;max-width:180px">' + tombolGambar(data.referenceImage, 'Referensi awal') + '</div>' : '') + '</div>' +
       '<div><h3>Riwayat</h3>' + gambarRiwayat(data.history || [], o.kodePesanan) + '</div></div></div>';
@@ -1287,7 +1289,7 @@
   function gambarPesanan(res) {
     const s = res.summary || {};
     el('angka-desainer').innerHTML = [
-      ['Semua', 'Semua pesanan', s.total], ['Menunggu Penawaran', 'Perlu penawaran', s.menungguPenawaran], ['Menunggu Pembayaran', 'Belum dibayar', s.menungguPembayaran], ['Menunggu Pemeriksaan', 'Periksa bayar', s.menungguPemeriksaan],
+      ['Semua', 'Semua pesanan', s.total], ['Menunggu Penawaran', 'Tentukan harga', s.menungguPenawaran], ['Menunggu Pembayaran', 'Belum dibayar', s.menungguPembayaran], ['Menunggu Pemeriksaan', 'Periksa bayar', s.menungguPemeriksaan],
       ['Sedang Dikerjakan', 'Dikerjakan', s.sedangDikerjakan], ['Menunggu Tinjauan', 'Ditinjau pelanggan', s.menungguTinjauan], ['Semua Revisi', 'Revisi masuk', s.revisiDiajukan], ['Selesai', 'Selesai', s.selesai]
     ].map((m) => '<button type="button" data-aksi="saring-angka" data-status="' + m[0] + '" aria-pressed="' + (state.statusPesanan === m[0]) + '"><strong>' + esc(m[2] || 0) + '</strong><span>' + m[1] + '</span></button>').join('');
     el('saring-status').value = state.statusPesanan;
@@ -1317,7 +1319,7 @@
       const o = res.order;
       const gbr = (label, src, kosong) => '<div><strong>' + label + '</strong>' + (tombolGambar(src, label + ' ' + o.kodePesanan) || '<div class="belum">' + kosong + '</div>') + '</div>';
       const wa = urlWa(o.noWhatsApp, 'Halo ' + o.namaPelanggan + ', kami dari ClearDesign menginformasikan progres pesanan ' + o.kodePesanan + ' (' + o.jenisDesain + ').');
-      const pilihan = Object.keys(STATUS).map((s) => '<option' + (s === o.statusPesanan ? ' selected' : '') + '>' + esc(s) + '</option>').join('');
+      const pilihan = Object.keys(STATUS).map((s) => '<option value="' + esc(s) + '"' + (s === o.statusPesanan ? ' selected' : '') + '>' + esc(namaStatus(s)) + '</option>').join('');
       el('dlg-isi').innerHTML =
         '<div class="antara">' + lencana(o.statusPesanan) + '<div class="baris">' +
         (o.statusPesanan === 'Menunggu Pemeriksaan' ? '<button type="button" class="btn setuju ringkas" id="btn-verifikasi">Bayar sudah benar, kerjakan</button><button type="button" class="btn garis ringkas" id="btn-tolak-bukti">Minta bukti baru</button>' : '') +
@@ -1331,7 +1333,7 @@
         '<div><label class="kolom-label" for="upd-status">Status</label><select class="kolom" id="upd-status">' + pilihan + '</select></div>' +
         '<div><span class="kolom-label">Gambar pratinjau <small>(opsional)</small></span><div data-unggah="pratinjau" data-teks="Pilih gambar pratinjau" data-alt="Pratinjau baru"></div></div>' +
         '<div><label class="kolom-label" for="upd-video">Tautan pratinjau video <small>(opsional)</small></label><input class="kolom" type="url" id="upd-video" value="' + esc(o.tautanPratinjauVideo || '') + '" placeholder="Google Drive atau YouTube"></div>' +
-        '<div><label class="kolom-label" for="upd-catatan">Catatan untuk pelanggan</label><textarea class="kolom" id="upd-catatan" maxlength="1500" placeholder="Rincian penawaran atau catatan pratinjau">' + esc(o.catatanDesainer) + '</textarea></div>' +
+        '<div><label class="kolom-label" for="upd-catatan">Catatan untuk pelanggan</label><textarea class="kolom" id="upd-catatan" maxlength="1500" placeholder="Rincian harga atau catatan pratinjau">' + esc(o.catatanDesainer) + '</textarea></div>' +
         '<button type="submit" class="btn penuh" id="btn-simpan-pesanan">Simpan perubahan</button></form>' +
         '<div><h3>Riwayat</h3>' + gambarRiwayat(res.history || [], o.kodePesanan) + '</div>';
 
@@ -1350,7 +1352,7 @@
       if (o.statusPesanan === 'Menunggu Penawaran') el('upd-harga').addEventListener('input', () => {
         const harga = parseInt(el('upd-harga').value, 10) || 0;
         el('upd-status').value = harga > 0 ? 'Menunggu Pembayaran' : 'Menunggu Penawaran';
-        el('btn-simpan-pesanan').textContent = harga > 0 ? 'Kirim penawaran ' + rupiah(harga) : 'Simpan perubahan';
+        el('btn-simpan-pesanan').textContent = harga > 0 ? 'Kirim harga ' + rupiah(harga) : 'Simpan perubahan';
       });
       const verif = el('btn-verifikasi');
       if (verif) verif.addEventListener('click', () => kirim(verif, 'Menyimpan', 'designerUpdateOrder', [{
